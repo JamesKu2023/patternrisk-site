@@ -82,6 +82,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         <a class="hide-sm" href="#risk" data-i18n="nav.risk">Risk Discipline</a>
         <a class="hide-sm" href="#review" data-i18n="nav.review">Review Hub</a>
         <a href="/calculator/" data-i18n="nav.calc">Calculator</a>
+        <a href="/review/" data-i18n="nav.rev">Trade Review</a>
         <a class="hide-sm" href="#contact" data-i18n="nav.contact">Contact</a>
       </div>
       <div class="langsw" role="group" aria-label="Language / 语言"><button type="button" data-lang="en" aria-pressed="true">EN</button><span class="sep">/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
@@ -99,6 +100,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <div class="cta">
         <a class="btn primary" href="mailto:founder@patternrisk.xyz" data-i18n="cta.early">Request early access</a>
         <a class="btn ghost" href="/calculator/" data-i18n="cta.calc">Try Risk Calculator</a>
+        <a class="btn ghost" href="/review/" data-i18n="cta.rev">Try CSV Trade Review</a>
         <a class="btn ghost" href="https://github.com/JamesKu2023/hs-scanner" rel="noopener" data-i18n="cta.github">Scanner on GitHub</a>
         <a class="btn ghost" href="https://jamesku2023.github.io/hs-review-hub/" rel="noopener" data-i18n="cta.review">Live review hub</a>
       </div>
@@ -141,6 +143,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
             <li data-i18n="m3.l3">Periodic and recurring-mistake reviews</li>
           </ul>
           <a href="https://jamesku2023.github.io/hs-review-hub/" rel="noopener" data-i18n="m3.link">Open the review hub →</a>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:18px">
+        <div class="card">
+          <span class="tag" data-i18n="tool.tag">Free tool</span>
+          <h3 data-i18n="tool.calc.h3">Position Sizing &amp; Liquidation Buffer Calculator</h3>
+          <p data-i18n="tool.calc.p">Size isolated-margin perpetual positions from a fixed maximum loss including fees, check the ≥ 1.25× stop-to-liquidation buffer and the ≥ 1.0 risk-reward gate.</p>
+          <a href="/calculator/" data-i18n="tool.calc.link">Open the calculator →</a>
+        </div>
+        <div class="card">
+          <span class="tag" data-i18n="tool.tag">Free tool · 100% client-side</span>
+          <h3 data-i18n="tool.rev.h3">CSV Trade Review Workbench</h3>
+          <p data-i18n="tool.rev.p">Load Binance or OKX futures CSV exports and review win rate, profit factor, fee &amp; funding drag, net PnL, drawdown, R-multiples and the equity curve. All parsing runs in your browser — zero upload.</p>
+          <a href="/review/" data-i18n="tool.rev.link">Open the trade review →</a>
         </div>
       </div>
 
@@ -228,12 +245,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   var KEY = "patternrisk_lang";
   var T = {
     en: {
+      "tool.tag": "Free tool · 100% client-side",
+      "tool.calc.h3": "Position Sizing & Liquidation Buffer Calculator",
+      "tool.calc.p": "Size isolated-margin perpetual positions from a fixed maximum loss including fees, check the ≥ 1.25× stop-to-liquidation buffer and the ≥ 1.0 risk-reward gate.",
+      "tool.calc.link": "Open the calculator →",
+      "tool.rev.h3": "CSV Trade Review Workbench",
+      "tool.rev.p": "Load Binance or OKX futures CSV exports and review win rate, profit factor, fee & funding drag, net PnL, drawdown, R-multiples and the equity curve. All parsing runs in your browser — zero upload.",
+      "tool.rev.link": "Open the trade review →",
       "title": "PatternRisk — Algorithmic Market Structure Scanner & Perpetual Futures Risk Engine",
-      "nav.arch": "Architecture", "nav.risk": "Risk Discipline", "nav.review": "Review Hub", "nav.calc": "Calculator", "nav.contact": "Contact",
+      "nav.arch": "Architecture", "nav.risk": "Risk Discipline", "nav.review": "Review Hub", "nav.calc": "Calculator", "nav.rev": "Trade Review", "nav.contact": "Contact",
       "hero.eyebrow": "Crypto perpetual futures · Market structure",
       "hero.sub": "Algorithmic Market Structure Scanner & Perpetual Futures Risk Engine",
       "hero.lead": "PatternRisk detects mirrored head-and-shoulders top and inverse head-and-shoulders structures across Binance and OKX perpetual futures on the 15-minute, 1-hour and 4-hour timeframes, scores each setup on four dimensions, and pairs every signal with deterministic, hard-coded risk rules.",
-      "cta.early": "Request early access", "cta.calc": "Try Risk Calculator", "cta.github": "Scanner on GitHub", "cta.review": "Live review hub",
+      "cta.early": "Request early access", "cta.calc": "Try Risk Calculator", "cta.rev": "Try CSV Trade Review", "cta.github": "Scanner on GitHub", "cta.review": "Live review hub",
       "arch.h2": "Core architecture", "arch.sub": "Three components that work together: find the structure, enforce the risk, and review the outcome honestly.",
       "m1.tag": "Module 01", "m1.h3": "Pattern Scanner Engine", "m1.l1": "Multi-timeframe 15m / 1H / 4H detection", "m1.l2": "Mirrored head-and-shoulders top (short) and inverse head-and-shoulders (long)", "m1.l3": "Binance and OKX perpetual futures", "m1.l4": "Real-time chart rendering", "m1.l5": "Instant Telegram alert delivery",
       "m2.tag": "Module 02", "m2.h3": "Execution & Hard Risk Guard", "m2.l1": "Deterministic position sizing from a fixed maximum loss per trade, fees included", "m2.l2": "Isolated-margin native exchange stop-loss (<code>STOP_MARKET</code>)", "m2.l3": "40/60 pullback limit-entry discipline", "m2.l4": "Staged take-profit with breakeven trailing-stop automation",
@@ -256,12 +280,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       "ft.note": "Research & risk-management software · Not investment advice"
     },
     zh: {
+      "tool.tag": "免费工具 · 100% 本地运行",
+      "tool.calc.h3": "仓位规模与强平缓冲计算器",
+      "tool.calc.p": "按含手续费的单笔最大亏损为逐仓永续合约计算仓位，并检查止损到强平价 ≥ 1.25 倍缓冲与 ≥ 1.0 盈亏比门槛。",
+      "tool.calc.link": "打开计算器 →",
+      "tool.rev.h3": "CSV 交易复盘工作台",
+      "tool.rev.p": "导入币安或欧易合约 CSV 导出文件，复盘胜率、盈亏比、手续费与资金费损耗、净盈亏、回撤、R 倍数与净值曲线。全部解析在浏览器本地完成，零上传。",
+      "tool.rev.link": "打开复盘工作台 →",
       "title": "PatternRisk — 算法市场结构扫描与永续合约风控引擎",
-      "nav.arch": "核心架构", "nav.risk": "风控纪律", "nav.review": "复盘中心", "nav.calc": "计算器", "nav.contact": "联系我们",
+      "nav.arch": "核心架构", "nav.risk": "风控纪律", "nav.review": "复盘中心", "nav.calc": "计算器", "nav.rev": "复盘工作台", "nav.contact": "联系我们",
       "hero.eyebrow": "加密永续合约 · 市场结构",
       "hero.sub": "算法市场结构扫描与永续合约风控引擎",
       "hero.lead": "PatternRisk 在币安与欧易永续合约的 15 分钟、1 小时和 4 小时周期上识别互为镜像的头肩顶与倒头肩结构，从四个维度为每个形态评分，并为每个信号配套确定性的硬编码风控规则。",
-      "cta.early": "申请抢先体验", "cta.calc": "试用风控计算器", "cta.github": "GitHub 上的扫描器", "cta.review": "在线复盘中心",
+      "cta.early": "申请抢先体验", "cta.calc": "试用风控计算器", "cta.rev": "试用 CSV 复盘工作台", "cta.github": "GitHub 上的扫描器", "cta.review": "在线复盘中心",
       "arch.h2": "核心架构", "arch.sub": "三个协同工作的模块：识别结构、执行风控、如实复盘结果。",
       "m1.tag": "模块 01", "m1.h3": "形态扫描引擎", "m1.l1": "15m / 1H / 4H 多周期识别", "m1.l2": "互为镜像的头肩顶（做空）与倒头肩（做多）", "m1.l3": "覆盖币安与欧易永续合约", "m1.l4": "实时绘制图表", "m1.l5": "Telegram 即时推送提醒",
       "m2.tag": "模块 02", "m2.h3": "执行与硬风控守卫", "m2.l1": "按单笔固定最大亏损确定性计算仓位，含手续费", "m2.l2": "逐仓模式下的交易所原生止损（<code>STOP_MARKET</code>）", "m2.l3": "40/60 回踩限价入场纪律", "m2.l4": "分批止盈，并自动将止损移至保本",

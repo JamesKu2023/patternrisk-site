@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatternRisk — Binance / OKX Futures CSV Trade Review Workbench</title>
+<meta name="description" content="Free, 100% client-side CSV trade review for Binance USDⓈ-M Futures and OKX perpetual futures: win rate, profit factor, fees and funding drag, net PnL, max drawdown, R-multiples, equity curve, symbol and long/short breakdown, Markdown and CSV export. Your trades never leave your browser. English / 中文.">
+<meta property="og:title" content="PatternRisk — CSV Trade Review Workbench">
+<meta property="og:description" content="Review Binance and OKX futures CSV exports locally in your browser: KPIs, equity curve, fee drag, R-multiples and exports. Zero upload.">
+<meta property="og:url" content="https://patternrisk.xyz/review/">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f17'/%3E%3Cpath d='M4 22 L10 12 L16 19 L22 7 L28 22' stroke='%2334d399' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4 24 H28' stroke='%2360a5fa' stroke-width='1.5' stroke-dasharray='3 2'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0f17;--bg2:#0f1522;--card:#131a29;--line:#1f2a3d;--text:#e6edf6;--muted:#9aa8bd;--accent:#34d399;--accent2:#60a5fa;--warn:#fbbf24;--bad:#f87171;--max:1160px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,15,23,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--text)}
+.brand:hover{text-decoration:none}
+.logo{width:28px;height:28px}
+.navright{display:flex;align-items:center;gap:18px;min-width:0}
+.links{display:flex;gap:22px;font-size:14px}
+.links a{color:var(--muted);white-space:nowrap}
+.links a:hover,.links a.active{color:var(--text);text-decoration:none}
+.langsw{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:2px;flex:0 0 auto}
+.langsw button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;line-height:1.4}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:#062015}
+.langsw .sep{color:var(--line);font-size:12px}
+.hero{padding:52px 0 30px;background:radial-gradient(900px 420px at 15% -10%,rgba(52,211,153,.14),transparent 60%),radial-gradient(800px 400px at 90% 0%,rgba(96,165,250,.12),transparent 60%)}
+.eyebrow{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:4px 12px;margin-bottom:18px}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.12;margin:0 0 14px;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(16px,1.8vw,18px);color:var(--muted);max-width:820px;margin:0}
+.privacy{display:flex;gap:12px;align-items:flex-start;margin-top:22px;padding:14px 16px;border-radius:12px;border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.08);color:#d1fae5;font-size:15px;font-weight:600;max-width:900px}
+.privacy .lock{flex:0 0 auto;font-size:18px;line-height:1.4}
+.tool{padding:30px 0 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h2{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
+.card .h2sub{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-block;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14.5px;border:1px solid var(--line);background:var(--bg2);color:var(--text)}
+.btn:hover{text-decoration:none;border-color:var(--accent2)}
+.btn.primary{background:var(--accent);color:#062015;border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn .tag{font-size:11px;font-weight:800;letter-spacing:.04em;border:1px solid currentColor;border-radius:999px;padding:1px 7px;margin-left:8px;vertical-align:1px;opacity:.85}
+.drop{border:2px dashed rgba(96,165,250,.45);border-radius:14px;padding:30px 20px;text-align:center;background:rgba(15,21,34,.55);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);background:rgba(52,211,153,.08)}
+.drop .big{font-size:17px;font-weight:700;margin:0 0 4px}
+.drop .small{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.formats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.formats span{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg2)}
+.inputbar{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;margin-top:18px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+label{font-size:13px;color:var(--muted);font-weight:600}
+label small{font-weight:400;opacity:.85}
+input[type=number],input[type=text],select{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:15px;font-variant-numeric:tabular-nums}
+input[type=number]:focus,input[type=text]:focus,select:focus{outline:2px solid rgba(96,165,250,.5);border-color:var(--accent2)}
+#oneR{width:180px}
+.files{margin-top:16px;display:grid;gap:10px}
+.file{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:12px 14px}
+.file .top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.file .name{font-weight:700;word-break:break-all}
+.file .meta{color:var(--muted);font-size:13px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:var(--accent);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
+.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.1)}
+.pill.sample{color:var(--accent2);border-color:rgba(96,165,250,.5);background:rgba(96,165,250,.1)}
+.file .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.file .ctl select{padding:6px 8px;font-size:13px}
+.linkbtn{background:none;border:0;color:var(--accent2);font-size:13px;padding:4px 6px}
+.mapgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.mapgrid .field select{width:100%;font-size:13.5px;padding:7px 8px}
+.preview{margin-top:12px}
+.msg{display:none;margin-top:14px;padding:10px 14px;border-radius:10px;font-size:13.5px}
+.msg.show{display:block}
+.msg.warn{border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);color:#fde68a}
+.msg.bad{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);color:#fecaca}
+.msg ul{margin:4px 0 0;padding-left:18px}
+.samplebanner{display:none;margin:18px 0 0;padding:10px 14px;border-radius:10px;border:1px solid rgba(96,165,250,.5);background:rgba(96,165,250,.1);color:#bfdbfe;font-size:14px;font-weight:600}
+.samplebanner.show{display:block}
+.results{display:none;margin-top:22px}
+.results.show{display:block}
+.results .card{margin-top:18px}
+.reshead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.kpi .k{font-size:12.5px;color:var(--muted);display:block;margin-bottom:4px}
+.kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi .s{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+.pos{color:var(--accent)}
+.neg{color:var(--bad)}
+.rkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.chartbox{margin-top:10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.chartbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12.5px}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--text)}
+th.sortable .arr{font-size:10px;margin-left:3px;color:var(--accent)}
+.table-wrap{overflow-x:auto;margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px}
+.two>*{min-width:0}
+.card{min-width:0}
+.two .card{margin-top:18px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+details{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 22px}
+summary{cursor:pointer;font-weight:700}
+details ul{color:var(--muted);padding-left:20px;margin:10px 0 0}
+details li{margin:5px 0}
+details code{color:var(--text);background:var(--bg2);padding:1px 5px;border-radius:5px;font-size:13px;word-break:break-word}
+.note{margin-top:26px;font-size:14px;color:var(--muted);border-left:3px solid var(--warn);padding-left:14px}
+footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media (max-width:960px){.kpis,.rkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.mapgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.links a.hide-sm{display:none}.navright{gap:12px}}
+@media (max-width:520px){.kpis,.rkpis{grid-template-columns:1fr 1fr}.card{padding:16px}.wrap{padding:0 14px}.links{gap:12px}.brand{font-size:16px}.kpi .v{font-size:19px}.mapgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){nav{gap:8px}.navright{gap:8px}.links{gap:8px;font-size:13px}.brand{font-size:15px;gap:7px}.langsw button{padding:4px 8px}.brandtxt{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="/"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#131a29"/><path d="M4 22 L10 12 L16 19 L22 7 L28 22" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 24 H28" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/></svg><span class="brandtxt">PatternRisk</span></a>
+      <div class="navright">
+      <div class="links">
+        <a class="hide-sm" href="/" data-i18n="nav.home">Home</a>
+        <a class="hide-sm" href="/calculator/" data-i18n="nav.calc">Position Calculator</a>
+        <a class="active" href="/review/" aria-current="page" data-i18n="nav.rev">CSV Review</a>
+        <a class="hide-sm" href="/#contact" data-i18n="nav.contact">Contact</a>
+      </div>
+      <div class="langsw" role="group" aria-label="Language / 语言"><button type="button" data-lang="en" aria-pressed="true">EN</button><span class="sep">/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow" data-i18n="hero.eyebrow">Free tool · Binance &amp; OKX perpetual futures</span>
+      <h1>PatternRisk<br><span data-i18n="hero.sub">CSV Trade Review Workbench</span></h1>
+      <p class="lead" data-i18n="hero.lead">Drop your Binance USDⓈ-M Futures or OKX perpetual futures CSV exports and get win rate, profit factor, fee &amp; funding drag, net PnL, drawdown, R-multiples, an equity curve and symbol / long-short breakdowns — plus Markdown and CSV exports.</p>
+      <div class="privacy" role="note"><span class="lock" aria-hidden="true">🔒</span><span data-i18n="privacy">100% client-side, zero upload — all CSV parsing and statistics run locally in your browser. Your trade records are never uploaded to any server.</span></div>
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="wrap">
+      <section class="card" aria-labelledby="inTitle">
+        <h2 id="inTitle" data-i18n="in.title">1 · Load trade records</h2>
+        <p class="h2sub" data-i18n="in.sub">Supports multiple files at once. Column headers are detected automatically in English and Chinese.</p>
+        <div class="drop" id="drop">
+          <p class="big" data-i18n="drop.big">Drag &amp; drop CSV files here</p>
+          <p class="small" data-i18n="drop.small">or choose files from your device (.csv, .txt)</p>
+          <div class="actions">
+            <button type="button" class="btn" id="pickBtn" data-i18n="btn.pick">Choose CSV files</button>
+            <button type="button" class="btn primary" id="sampleBtn"><span data-i18n="btn.sample">Load Sample Data</span><span class="tag" data-i18n="btn.sampleTag">SAMPLE</span></button>
+            <button type="button" class="btn" id="clearBtn" data-i18n="btn.clear" disabled>Clear</button>
+          </div>
+          <input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain" multiple hidden>
+          <div class="formats">
+            <span data-i18n="fmt.binance">Binance Futures · Trade History / Transaction History</span>
+            <span data-i18n="fmt.okx">OKX Perpetual · Bills / Order History</span>
+            <span data-i18n="fmt.generic">Generic · time, symbol, side, pnl, fee, funding, risk_u</span>
+          </div>
+        </div>
+
+        <div class="inputbar">
+          <div class="field">
+            <label for="oneR"><span data-i18n="r.label">1R baseline (optional)</span> <small data-i18n="r.hint">e.g. 10 = max planned loss per trade in U</small></label>
+            <input type="number" id="oneR" min="0" step="any" inputmode="decimal" placeholder="10">
+          </div>
+          <div class="field muted small" id="status" style="flex:1 1 260px"></div>
+        </div>
+
+        <div class="files" id="files"></div>
+        <div class="msg warn" id="warnMsg"></div>
+        <div class="msg bad" id="errMsg"></div>
+      </section>
+
+      <div class="samplebanner" id="sampleBanner" data-i18n="sample.banner">Sample dataset — illustrative Binance + OKX records generated for demonstration, not a real account.</div>
+
+      <div class="results" id="results">
+        <section class="card" aria-labelledby="kpiTitle">
+          <div class="reshead">
+            <div>
+              <h2 id="kpiTitle" data-i18n="kpi.title">2 · Performance overview</h2>
+              <p class="h2sub" id="period" style="margin:0"></p>
+            </div>
+            <div class="actions" style="justify-content:flex-end">
+              <button type="button" class="btn primary" id="expMd" data-i18n="btn.md">Export Markdown report</button>
+              <button type="button" class="btn" id="expCsv" data-i18n="btn.csv">Export cleaned CSV</button>
+            </div>
+          </div>
+          <div class="kpis" id="kpis"></div>
+          <div class="rkpis" id="rkpis" hidden></div>
+        </section>
+
+        <section class="card" aria-labelledby="eqTitle">
+          <h2 id="eqTitle" data-i18n="eq.title">3 · Equity curve</h2>
+          <p class="h2sub" data-i18n="eq.sub">Cumulative gross realized PnL vs. net PnL after fees and funding. The gap between the lines is the fee &amp; funding drag.</p>
+          <div class="chartbox" id="chart"></div>
+          <div class="legend">
+            <span><i style="background:#60a5fa"></i><span data-i18n="eq.gross">Gross realized PnL</span></span>
+            <span><i style="background:#34d399"></i><span data-i18n="eq.net">Net PnL (after fees &amp; funding)</span></span>
+            <span><i style="background:#f87171;height:8px;opacity:.35"></i><span data-i18n="eq.gap">Fee &amp; funding drag</span></span>
+          </div>
+        </section>
+
+        <div class="two">
+          <section class="card" aria-labelledby="symTitle">
+            <h2 id="symTitle" data-i18n="sym.title">4 · By symbol</h2>
+            <p class="h2sub" data-i18n="sym.sub">Click a column header to sort.</p>
+            <div class="table-wrap">
+              <table id="symTable">
+                <thead><tr>
+                  <th class="sortable" data-k="symbol" data-i18n="th.symbol">Symbol</th>
+                  <th class="sortable" data-k="trades" data-i18n="th.trades">Trades</th>
+                  <th class="sortable" data-k="winRate" data-i18n="th.win">Win rate</th>
+                  <th class="sortable" data-k="gross" data-i18n="th.gross">Gross PnL</th>
+                  <th class="sortable" data-k="costs" data-i18n="th.costs">Fees + funding</th>
+                  <th class="sortable" data-k="net" data-i18n="th.net">Net PnL</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card" aria-labelledby="sideTitle">
+            <h2 id="sideTitle" data-i18n="side.title">5 · Long vs short</h2>
+            <p class="h2sub" data-i18n="side.sub">Closed trades by position direction.</p>
+            <div class="table-wrap">
+              <table id="sideTable">
+                <thead><tr>
+                  <th data-i18n="th.side">Side</th>
+                  <th data-i18n="th.trades">Trades</th>
+                  <th data-i18n="th.win">Win rate</th>
+                  <th data-i18n="th.gross">Gross PnL</th>
+                  <th data-i18n="th.net">Net PnL</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="muted small" style="margin:8px 0 0" data-i18n="side.note">Net per side includes fees on the closing fills; opening fees and funding are in the totals above.</p>
+          </section>
+        </div>
+      </div>
+
+      <details>
+        <summary data-i18n="fm.title">Formulas, supported formats &amp; assumptions</summary>
+        <ul>
+          <li data-i18n="fm.1">Closed trade = one closing fill / realized-PnL record with non-zero realized PnL. Partial take-profits are counted as separate closing records.</li>
+          <li data-i18n-html="fm.2">Win rate = <code>winning closes ÷ (winning + losing closes)</code>; breakeven closes are excluded from the denominator.</li>
+          <li data-i18n-html="fm.3">Gross PnL = <code>Σ realized PnL</code>. Net PnL = <code>gross + Σ fees + Σ funding</code> (fees and funding are signed cash flows: negative = paid).</li>
+          <li data-i18n-html="fm.4">Profit factor = <code>Σ winning PnL ÷ |Σ losing PnL|</code>. Payoff ratio = <code>average win ÷ |average loss|</code>.</li>
+          <li data-i18n-html="fm.5">Fee &amp; funding drag = <code>−(Σ fees + Σ funding)</code>; its share = <code>drag ÷ Σ winning PnL</code>.</li>
+          <li data-i18n-html="fm.6">Max drawdown (estimated) = largest peak-to-trough decline of the cumulative net equity curve, starting from 0.</li>
+          <li data-i18n-html="fm.7">With a 1R baseline: trade R = <code>net result of the close ÷ (row risk_u or 1R)</code>; total R = <code>net PnL ÷ 1R</code>; expectancy = <code>total R ÷ closed trades</code>.</li>
+          <li data-i18n="fm.8">Direction: hedge-mode Position Side is used when present (Binance LONG/SHORT, OKX close-long/close-short subtypes); in one-way mode a SELL that realizes PnL is treated as closing a long and a BUY as closing a short.</li>
+          <li data-i18n="fm.9">Binance Transaction History: REALIZED_PNL, COMMISSION and FUNDING_FEE rows are classified by type. If a Binance trade history with fees is loaded too, the ledger's realized PnL and commissions are skipped to avoid double counting, while funding fees are kept.</li>
+          <li data-i18n="fm.10">Fees charged in a non-stablecoin asset (e.g. BNB fee discount) are excluded from USDT totals and reported as a warning. Timestamps without a time zone are read as UTC, as exported by the exchanges.</li>
+          <li data-i18n="fm.11">If headers are not recognized, use the column-mapping panel on the file card to assign time, symbol, side, PnL, fee, funding and type columns, then preview the first rows.</li>
+        </ul>
+      </details>
+
+      <p class="note" data-i18n="note.disclaimer">PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 PatternRisk · <a href="/">patternrisk.xyz</a> · <a href="/calculator/" data-i18n="nav.calc">Position Calculator</a></span>
+    <span data-i18n="ft.note">Research &amp; risk-management software · Not investment advice</span>
+  </div>
+</footer>
+<script src="review-core.js"></script>
+<script src="review-app.js"></script>
+</body>
+</html>

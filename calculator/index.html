@@ -106,19 +106,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 [hidden]{display:none!important}
 @media (max-width:860px){.layout{grid-template-columns:1fr}.links a.hide-sm{display:none}.navright{gap:12px}}
 @media (max-width:520px){.fields,.kpis{grid-template-columns:1fr}.kpi.wide{grid-column:auto}.card{padding:18px}.wrap{padding:0 14px}.links{gap:12px}.brand{font-size:16px}.riskbox,.bnbox{padding:12px}}
+@media (max-width:520px){nav{gap:8px}.navright{gap:8px}.links{gap:8px;font-size:13px}.brand{font-size:15px;gap:7px}.langsw button{padding:4px 8px}.brandtxt{display:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <nav>
-      <a class="brand" href="/"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#131a29"/><path d="M4 22 L10 12 L16 19 L22 7 L28 22" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 24 H28" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/></svg>PatternRisk</a>
+      <a class="brand" href="/"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#131a29"/><path d="M4 22 L10 12 L16 19 L22 7 L28 22" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 24 H28" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/></svg><span class="brandtxt">PatternRisk</span></a>
       <div class="navright">
       <div class="links">
+        <a class="hide-sm" href="/" data-i18n="nav.home">Home</a>
         <a class="hide-sm" href="/#architecture" data-i18n="nav.arch">Architecture</a>
         <a class="hide-sm" href="/#risk" data-i18n="nav.risk">Risk Discipline</a>
         <a class="hide-sm" href="/#review" data-i18n="nav.review">Review Hub</a>
         <a class="active" href="/calculator/" aria-current="page" data-i18n="nav.calc">Calculator</a>
+        <a href="/review/" data-i18n="nav.rev">CSV Review</a>
         <a class="hide-sm" href="/#contact" data-i18n="nav.contact">Contact</a>
       </div>
       <div class="langsw" role="group" aria-label="Language / 语言"><button type="button" data-lang="en" aria-pressed="true">EN</button><span class="sep">/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
@@ -366,7 +369,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   var T = {
     en: {
       title: "PatternRisk — Perpetual Futures Position Sizing & Liquidation Buffer Calculator",
-      "nav.arch": "Architecture", "nav.risk": "Risk Discipline", "nav.review": "Review Hub", "nav.calc": "Calculator", "nav.contact": "Contact",
+      "nav.arch": "Architecture", "nav.risk": "Risk Discipline", "nav.review": "Review Hub", "nav.home": "Home", "nav.calc": "Position Calculator", "nav.rev": "CSV Review", "nav.contact": "Contact",
       "hero.eyebrow": "Free tool · Runs in your browser",
       "hero.sub": "Perpetual Futures Position Sizing & Liquidation Buffer Calculator",
       "hero.lead": "Enter your direction, entry, official stop and a risk budget — a fixed maximum loss or a % of account balance. The calculator sizes an isolated-margin position with fees included, rounds it down to the exchange lot step if you set one, then checks whether the stop sits inside liquidation with at least a 1.25× buffer and whether the risk-reward meets the 1.0 gate. No data leaves your device, except the symbol you choose to look up on Binance public market data.",
@@ -438,7 +441,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     },
     zh: {
       title: "PatternRisk — 永续合约仓位计算与强平缓冲计算器",
-      "nav.arch": "核心架构", "nav.risk": "风控纪律", "nav.review": "复盘中心", "nav.calc": "计算器", "nav.contact": "联系我们",
+      "nav.arch": "核心架构", "nav.risk": "风控纪律", "nav.review": "复盘中心", "nav.home": "首页", "nav.calc": "仓位计算器", "nav.rev": "复盘工作台", "nav.contact": "联系我们",
       "hero.eyebrow": "免费工具 · 在浏览器本地运行",
       "hero.sub": "永续合约仓位计算与强平缓冲计算器",
       "hero.lead": "输入方向、入场价、官方止损和风险预算（固定最大亏损，或按本金百分比）。计算器按含手续费口径计算逐仓仓位；如设置了最小下单步长，会向下取整到该步长，然后检查止损是否位于强平价内侧并保留至少 1.25× 缓冲，以及盈亏比是否满足 1.0 门槛。除你主动查询的币安公开行情币种外，任何数据都不会离开你的设备。",
