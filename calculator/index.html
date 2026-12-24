@@ -103,6 +103,7 @@ details code{color:var(--text);background:var(--bg2);padding:1px 5px;border-radi
 .note{margin-top:26px;font-size:14px;color:var(--muted);border-left:3px solid var(--warn);padding-left:14px}
 footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer .ft-privacy{flex-basis:100%;font-size:13px;opacity:.85}
 [hidden]{display:none!important}
 @media (max-width:860px){.layout{grid-template-columns:1fr}.links a.hide-sm{display:none}.navright{gap:12px}}
 @media (max-width:520px){.fields,.kpis{grid-template-columns:1fr}.kpi.wide{grid-column:auto}.card{padding:18px}.wrap{padding:0 14px}.links{gap:12px}.brand{font-size:16px}.riskbox,.bnbox{padding:12px}}
@@ -350,6 +351,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <div class="wrap">
     <span>© 2026 PatternRisk · <a href="/">patternrisk.xyz</a></span>
     <span data-i18n="ft.note">Research &amp; risk-management software · Not investment advice</span>
+    <span class="ft-privacy" data-i18n="ft.privacy">Anonymous page-view counting only, no cookies; calculator inputs and CSV trade data stay 100% in your browser, zero upload.</span>
   </div>
 </footer>
 <script>
@@ -422,6 +424,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       "fm.10": "Estimates only. Exchange tiered maintenance rates, funding, slippage and contract-specific rules can change the real liquidation price; always compare with the exchange order preview.",
       "note.disclaimer": "PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss. This calculator only estimates; it does not place orders.",
       "ft.note": "Research & risk-management software · Not investment advice",
+      "ft.privacy": "Anonymous page-view counting only, no cookies; calculator inputs and CSV trade data stay 100% in your browser, zero upload.",
       "err.missing": "Please fill in entry, stop, risk budget, fee, leverage and maintenance margin rate.",
       "err.numbers": "Inputs must be numbers.",
       "err.price": "Entry and stop prices must be greater than 0.",
@@ -494,6 +497,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       "fm.10": "仅为估算。交易所的分档维持保证金率、资金费、滑点和合约细则都可能改变实际强平价，请务必与交易所下单预览核对。",
       "note.disclaimer": "PatternRisk 是研究与风险管理软件。本站任何内容均不构成投资建议或交易邀约。使用杠杆交易永续合约存在重大亏损风险。本计算器仅做估算，不会下单。",
       "ft.note": "研究与风险管理软件 · 非投资建议",
+      "ft.privacy": "仅用于匿名页面访问计数，无 Cookie；计算器输入与 CSV 交易数据仍 100% 浏览器本地处理、零上传。",
       "err.missing": "请填写入场价、止损价、风险预算、手续费、杠杆和维持保证金率。",
       "err.numbers": "输入必须是数字。",
       "err.price": "入场价和止损价必须大于 0。",
@@ -881,5 +885,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   applyLang(readLang());
 })();
 </script>
+<!-- Privacy-friendly anonymous page-view counter (GoatCounter, no cookies). Script is self-hosted so it also loads from mainland China. -->
+<script data-goatcounter="https://patternrisk.goatcounter.com/count" async src="/analytics/goatcounter-count.js"></script>
 </body>
 </html>

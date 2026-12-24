@@ -63,6 +63,7 @@ h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 12px;letter-spacing:-.015em}
 .kv li span{color:var(--muted)}
 footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer .ft-privacy{flex-basis:100%;font-size:13px;opacity:.85}
 .navright{display:flex;align-items:center;gap:18px}
 .langsw{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:2px;flex:0 0 auto}
 .langsw button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;line-height:1.4}
@@ -237,6 +238,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <div class="wrap">
     <span>© 2026 PatternRisk · patternrisk.xyz</span>
     <span data-i18n="ft.note">Research &amp; risk-management software · Not investment advice</span>
+    <span class="ft-privacy" data-i18n="ft.privacy">Anonymous page-view counting only, no cookies; calculator inputs and CSV trade data stay 100% in your browser, zero upload.</span>
   </div>
 </footer>
 <script>
@@ -277,7 +279,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       "rev.note": "Built with AI-assisted engineering workflows: autonomous multi-agent research, risk validation and continuous regression testing.",
       "ct.h2": "Contact & early access", "ct.sub": "For early access, research collaboration or questions about the scanner and risk engine, get in touch.",
       "ct.founder": "Founder", "ct.name": "Wenfeng Qu", "ct.email": "Email", "ct.eah": "Early access", "ct.eap": "Send a short note about how you trade perpetual futures and what you would like to evaluate.", "ct.btn": "Email the founder",
-      "ft.note": "Research & risk-management software · Not investment advice"
+      "ft.note": "Research & risk-management software · Not investment advice",
+      "ft.privacy": "Anonymous page-view counting only, no cookies; calculator inputs and CSV trade data stay 100% in your browser, zero upload."
     },
     zh: {
       "tool.tag": "免费工具 · 100% 本地运行",
@@ -312,7 +315,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       "rev.note": "采用 AI 辅助工程流程构建：自主多智能体研究、风控校验与持续回归测试。",
       "ct.h2": "联系与抢先体验", "ct.sub": "如需抢先体验、研究合作，或咨询扫描器与风控引擎，欢迎联系。",
       "ct.founder": "创始人", "ct.name": "渠文峰", "ct.email": "邮箱", "ct.eah": "抢先体验", "ct.eap": "请简要说明你如何交易永续合约，以及希望评估哪些内容。", "ct.btn": "给创始人发邮件",
-      "ft.note": "研究与风险管理软件 · 非投资建议"
+      "ft.note": "研究与风险管理软件 · 非投资建议",
+      "ft.privacy": "仅用于匿名页面访问计数，无 Cookie；计算器输入与 CSV 交易数据仍 100% 浏览器本地处理、零上传。"
     }
   };
   function read() { try { var v = localStorage.getItem(KEY); return v === "zh" ? "zh" : "en"; } catch (e) { return "en"; } }
@@ -333,5 +337,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   apply(read());
 })();
 </script>
+<!-- Privacy-friendly anonymous page-view counter (GoatCounter, no cookies). Script is self-hosted so it also loads from mainland China. -->
+<script data-goatcounter="https://patternrisk.goatcounter.com/count" async src="/analytics/goatcounter-count.js"></script>
 </body>
 </html>
