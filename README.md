@@ -4,6 +4,6 @@ Landing page for **PatternRisk** — Algorithmic Market Structure Scanner & Perp
 
 Live site: https://patternrisk.xyz (served by GitHub Pages from the `main` branch root).
 
-- Pattern scanner: https://github.com/JamesKu2023/hs-scanner
-- Review hub: https://jamesku2023.github.io/hs-review-hub/
+- Risk Calculator: https://patternrisk.xyz/calculator/
+- CSV Trade Review Workbench: https://patternrisk.xyz/review/
 - Contact: founder@patternrisk.xyz · X: [@Mackqu](https://x.com/Mackqu)
