@@ -631,9 +631,12 @@
     }
     // legend + footer
     g.font = "600 17px " + F;
-    g.fillStyle = "#f87171"; g.fillRect(56, 630, 26, 4); g.fillStyle = "#cbd5e1"; g.fillText(zh ? "实际净值" : "Actual net equity", 90, 637);
-    g.fillStyle = "#34d399"; g.fillRect(220, 630, 26, 4); g.fillStyle = "#cbd5e1"; g.fillText(zh ? "纪律净值" : "Discipline net equity", 254, 637);
-    g.fillStyle = "rgba(52,211,153,.35)"; g.fillRect(410, 625, 26, 12); g.fillStyle = "#cbd5e1"; g.fillText(zh ? "纪律挽损缺口" : "Discipline savings gap", 444, 637);
+    var lx = 56;
+    [[ "#f87171", 4, zh ? "实际净值" : "Actual net equity"], ["#34d399", 4, zh ? "纪律净值" : "Discipline net equity"], ["rgba(52,211,153,.35)", 12, zh ? "纪律挽损缺口" : "Discipline savings gap"]].forEach(function (lg) {
+      g.fillStyle = lg[0]; g.fillRect(lx, lg[1] === 4 ? 630 : 625, 26, lg[1]);
+      g.fillStyle = "#cbd5e1"; g.fillText(lg[2], lx + 34, 637);
+      lx += 34 + g.measureText(lg[2]).width + 30;
+    });
     g.fillStyle = "#34d399"; g.font = "700 19px " + F; g.textAlign = "right";
     g.fillText("patternrisk.xyz/review", 1144, 638);
     g.textAlign = "left";
