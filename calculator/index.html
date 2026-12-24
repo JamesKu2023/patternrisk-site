@@ -108,6 +108,17 @@ footer .ft-privacy{flex-basis:100%;font-size:13px;opacity:.85}
 @media (max-width:860px){.layout{grid-template-columns:1fr}.links a.hide-sm{display:none}.navright{gap:12px}}
 @media (max-width:520px){.fields,.kpis{grid-template-columns:1fr}.kpi.wide{grid-column:auto}.card{padding:18px}.wrap{padding:0 14px}.links{gap:12px}.brand{font-size:16px}.riskbox,.bnbox{padding:12px}}
 @media (max-width:520px){nav{gap:8px}.navright{gap:8px}.links{gap:8px;font-size:13px}.brand{font-size:15px;gap:7px}.langsw button{padding:4px 8px}.brandtxt{display:none}}
+/* Mobile header: row 1 = brand + language toggle, row 2 = nav links; nav labels never break mid-word */
+@media (max-width:640px){
+header nav{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand lang" "links links";align-items:center;height:auto;gap:2px 12px;padding:10px 0 8px}
+header .brand{grid-area:brand;justify-self:start;white-space:nowrap;min-width:0}
+header .navright{display:contents}
+header .langsw{grid-area:lang;justify-self:end;white-space:nowrap}
+header .langsw button,header .langsw .sep{white-space:nowrap}
+header .links{grid-area:links;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px 22px;padding-top:6px;border-top:1px solid var(--line);margin-top:6px}
+header .links a{white-space:nowrap;flex:0 0 auto}
+header .brandtxt{display:inline}
+}
 </style>
 </head>
 <body>
