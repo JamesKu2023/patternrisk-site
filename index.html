@@ -40,6 +40,7 @@ section{padding:72px 0;border-top:1px solid var(--line)}
 h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 12px;letter-spacing:-.015em}
 .sub{color:var(--muted);max-width:720px;margin:0 0 36px}
 .grid{display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}
+.grid-2{display:grid;gap:18px;grid-template-columns:repeat(2,1fr)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
 .card h3{margin:0 0 10px;font-size:19px}
 .card p{margin:0 0 12px;color:var(--muted)}
@@ -62,7 +63,7 @@ h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 12px;letter-spacing:-.015em}
 .kv li span{color:var(--muted)}
 footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media (max-width:860px){.grid,.contact{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.scores{grid-template-columns:repeat(2,1fr)}.links a.hide-sm{display:none}}
+@media (max-width:860px){.grid,.grid-2,.contact{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.scores{grid-template-columns:repeat(2,1fr)}.links a.hide-sm{display:none}}
 </style>
 </head>
 <body>
@@ -166,7 +167,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div class="wrap">
       <h2>Open source &amp; live review hub</h2>
       <p class="sub">The scanner and the review journal are public, so the methodology and the post-trade record can be inspected directly.</p>
-      <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+      <div class="grid-2">
         <div class="card">
           <h3>Pattern Scanner</h3>
           <p>Source code for the multi-timeframe head-and-shoulders scanner, scoring, chart rendering and alert delivery.</p>
