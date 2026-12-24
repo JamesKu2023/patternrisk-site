@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatternRisk — Algorithmic Market Structure Scanner &amp; Perpetual Futures Risk Engine</title>
+<meta name="description" content="PatternRisk scans Binance and OKX perpetual futures for mirrored head-and-shoulders structures across 15m, 1H and 4H, scores them on four dimensions, and enforces deterministic hard risk rules.">
+<meta property="og:title" content="PatternRisk">
+<meta property="og:description" content="Algorithmic Market Structure Scanner &amp; Perpetual Futures Risk Engine">
+<meta property="og:url" content="https://patternrisk.xyz">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f17'/%3E%3Cpath d='M4 22 L10 12 L16 19 L22 7 L28 22' stroke='%2334d399' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4 24 H28' stroke='%2360a5fa' stroke-width='1.5' stroke-dasharray='3 2'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0f17;--bg2:#0f1522;--card:#131a29;--line:#1f2a3d;--text:#e6edf6;--muted:#9aa8bd;--accent:#34d399;--accent2:#60a5fa;--warn:#fbbf24;--max:1080px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,15,23,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--text)}
+.brand:hover{text-decoration:none}
+.logo{width:28px;height:28px}
+.links{display:flex;gap:22px;font-size:14px}
+.links a{color:var(--muted)}
+.links a:hover{color:var(--text);text-decoration:none}
+.hero{padding:96px 0 72px;background:radial-gradient(900px 420px at 15% -10%,rgba(52,211,153,.14),transparent 60%),radial-gradient(800px 400px at 90% 0%,rgba(96,165,250,.12),transparent 60%)}
+.eyebrow{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:4px 12px;margin-bottom:22px}
+h1{font-size:clamp(34px,5.5vw,58px);line-height:1.08;margin:0 0 18px;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:720px;margin:0 0 32px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;font-weight:600;font-size:15px;border:1px solid var(--line)}
+.btn:hover{text-decoration:none}
+.btn.primary{background:var(--accent);color:#062015;border-color:var(--accent)}
+.btn.ghost{color:var(--text);background:var(--card)}
+section{padding:72px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 12px;letter-spacing:-.015em}
+.sub{color:var(--muted);max-width:720px;margin:0 0 36px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card h3{margin:0 0 10px;font-size:19px}
+.card p{margin:0 0 12px;color:var(--muted)}
+.card ul{margin:0 0 12px;padding-left:18px;color:var(--muted)}
+.card li{margin:4px 0}
+.tag{display:inline-block;font-size:12px;color:var(--accent2);border:1px solid rgba(96,165,250,.35);border-radius:6px;padding:2px 8px;margin-bottom:12px}
+.scores{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+.score{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+.score b{display:block;font-size:22px;color:var(--accent)}
+.score span{font-size:13px;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.rule{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.rule i{flex:0 0 28px;height:28px;border-radius:8px;background:rgba(52,211,153,.12);color:var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:14px}
+.rule p{margin:0;color:var(--muted)}
+.rule strong{color:var(--text);display:block;margin-bottom:2px}
+.note{margin-top:26px;font-size:14px;color:var(--muted);border-left:3px solid var(--warn);padding-left:14px}
+.contact{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start}
+.kv{margin:0;padding:0;list-style:none}
+.kv li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.kv li span{color:var(--muted)}
+footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:860px){.grid,.contact{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.scores{grid-template-columns:repeat(2,1fr)}.links a.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#131a29"/><path d="M4 22 L10 12 L16 19 L22 7 L28 22" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 24 H28" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/></svg>PatternRisk</a>
+      <div class="links">
+        <a class="hide-sm" href="#architecture">Architecture</a>
+        <a class="hide-sm" href="#risk">Risk Discipline</a>
+        <a class="hide-sm" href="#review">Review Hub</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Crypto perpetual futures · Market structure</span>
+      <h1>PatternRisk<br><span>Algorithmic Market Structure Scanner &amp; Perpetual Futures Risk Engine</span></h1>
+      <p class="lead">PatternRisk detects mirrored head-and-shoulders top and inverse head-and-shoulders structures across Binance and OKX perpetual futures on the 15-minute, 1-hour and 4-hour timeframes, scores each setup on four dimensions, and pairs every signal with deterministic, hard-coded risk rules.</p>
+      <div class="cta">
+        <a class="btn primary" href="mailto:founder@patternrisk.xyz">Request early access</a>
+        <a class="btn ghost" href="https://github.com/JamesKu2023/hs-scanner" rel="noopener">Scanner on GitHub</a>
+        <a class="btn ghost" href="https://jamesku2023.github.io/hs-review-hub/" rel="noopener">Live review hub</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="architecture">
+    <div class="wrap">
+      <h2>Core architecture</h2>
+      <p class="sub">Three components that work together: find the structure, enforce the risk, and review the outcome honestly.</p>
+      <div class="grid">
+        <div class="card">
+          <span class="tag">Module 01</span>
+          <h3>Pattern Scanner Engine</h3>
+          <ul>
+            <li>Multi-timeframe 15m / 1H / 4H detection</li>
+            <li>Mirrored head-and-shoulders top (short) and inverse head-and-shoulders (long)</li>
+            <li>Binance and OKX perpetual futures</li>
+            <li>Real-time chart rendering</li>
+            <li>Instant Telegram alert delivery</li>
+          </ul>
+          <a href="https://github.com/JamesKu2023/hs-scanner" rel="noopener">github.com/JamesKu2023/hs-scanner →</a>
+        </div>
+        <div class="card">
+          <span class="tag">Module 02</span>
+          <h3>Execution &amp; Hard Risk Guard</h3>
+          <ul>
+            <li>Deterministic position sizing from a fixed maximum loss per trade, fees included</li>
+            <li>Isolated-margin native exchange stop-loss (<code>STOP_MARKET</code>)</li>
+            <li>40/60 pullback limit-entry discipline</li>
+            <li>Staged take-profit with breakeven trailing-stop automation</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag">Module 03</span>
+          <h3>Out-of-Sample Review Hub</h3>
+          <ul>
+            <li>Transparent post-trade attribution</li>
+            <li>Strategy journal with chart records</li>
+            <li>Periodic and recurring-mistake reviews</li>
+          </ul>
+          <a href="https://jamesku2023.github.io/hs-review-hub/" rel="noopener">Open the review hub →</a>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h3>Four-dimension automated scoring</h3>
+        <p>Every detected structure is scored on four separate dimensions, so signal quality is visible at a glance before any entry decision.</p>
+        <div class="scores">
+          <div class="score"><b>/100</b><span>Structure</span></div>
+          <div class="score"><b>/100</b><span>Volume</span></div>
+          <div class="score"><b>/50</b><span>RSI</span></div>
+          <div class="score"><b>/50</b><span>MACD</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="risk">
+    <div class="wrap">
+      <h2>Hard risk discipline</h2>
+      <p class="sub">Risk rules are deterministic and enforced by code, not left to discretion in the moment.</p>
+      <div class="rules">
+        <div class="rule"><i>1</i><p><strong>Fixed maximum loss per trade</strong>Position size is computed from a fixed maximum loss, including estimated fees.</p></div>
+        <div class="rule"><i>2</i><p><strong>Isolated margin only</strong>Positions use isolated margin so risk stays contained to the trade.</p></div>
+        <div class="rule"><i>3</i><p><strong>Native stop inside liquidation</strong>An exchange-native <code>STOP_MARKET</code> stop sits inside the liquidation price with at least a 1.25× buffer.</p></div>
+        <div class="rule"><i>4</i><p><strong>Pullback limit entries</strong>Entries use 40/60 split limit orders on pullbacks to the neckline instead of chasing price at market.</p></div>
+        <div class="rule"><i>5</i><p><strong>Staged take-profit</strong>Profits are taken in stages, and the stop is moved to breakeven (fees included) after the first target fills.</p></div>
+        <div class="rule"><i>6</i><p><strong>No adding to losers</strong>Losing positions are never averaged down.</p></div>
+      </div>
+      <p class="note">PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss.</p>
+    </div>
+  </section>
+
+  <section id="review">
+    <div class="wrap">
+      <h2>Open source &amp; live review hub</h2>
+      <p class="sub">The scanner and the review journal are public, so the methodology and the post-trade record can be inspected directly.</p>
+      <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+        <div class="card">
+          <h3>Pattern Scanner</h3>
+          <p>Source code for the multi-timeframe head-and-shoulders scanner, scoring, chart rendering and alert delivery.</p>
+          <a href="https://github.com/JamesKu2023/hs-scanner" rel="noopener">github.com/JamesKu2023/hs-scanner →</a>
+        </div>
+        <div class="card">
+          <h3>Review Hub</h3>
+          <p>Out-of-sample post-trade attribution and strategy journal.</p>
+          <a href="https://jamesku2023.github.io/hs-review-hub/" rel="noopener">jamesku2023.github.io/hs-review-hub →</a><br>
+          <a href="https://github.com/JamesKu2023/hs-review-hub" rel="noopener">github.com/JamesKu2023/hs-review-hub →</a>
+        </div>
+      </div>
+      <p class="note" style="border-left-color:var(--accent2)">Built with AI-assisted engineering workflows: autonomous multi-agent research, risk validation and continuous regression testing.</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Contact &amp; early access</h2>
+      <p class="sub">For early access, research collaboration or questions about the scanner and risk engine, get in touch.</p>
+      <div class="contact">
+        <div class="card">
+          <ul class="kv">
+            <li><span>Founder</span><strong>Wenfeng Qu</strong></li>
+            <li><span>Email</span><a href="mailto:founder@patternrisk.xyz">founder@patternrisk.xyz</a></li>
+            <li><span>X</span><a href="https://x.com/Mackqu" rel="noopener">@Mackqu</a></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Early access</h3>
+          <p>Send a short note about how you trade perpetual futures and what you would like to evaluate.</p>
+          <a class="btn primary" href="mailto:founder@patternrisk.xyz?subject=PatternRisk%20early%20access">Email the founder</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 PatternRisk · patternrisk.xyz</span>
+    <span>Research &amp; risk-management software · Not investment advice</span>
+  </div>
+</footer>
+</body>
+</html>
