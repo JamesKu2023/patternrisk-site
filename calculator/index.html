@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatternRisk — Perpetual Futures Position Sizing &amp; Liquidation Buffer Calculator</title>
+<meta name="description" content="Free client-side calculator: size an isolated-margin perpetual futures position from a fixed maximum loss including fees, check the stop-to-liquidation buffer (≥ 1.25×), the risk-reward gate (≥ 1.0), 40/60 pullback split and 50/30/20 staged take-profit.">
+<meta property="og:title" content="PatternRisk — Position Sizing &amp; Liquidation Buffer Calculator">
+<meta property="og:description" content="Size isolated-margin perpetual futures positions from a fixed max loss, and check liquidation buffer and risk-reward gates.">
+<meta property="og:url" content="https://patternrisk.xyz/calculator/">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f17'/%3E%3Cpath d='M4 22 L10 12 L16 19 L22 7 L28 22' stroke='%2334d399' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4 24 H28' stroke='%2360a5fa' stroke-width='1.5' stroke-dasharray='3 2'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0f17;--bg2:#0f1522;--card:#131a29;--line:#1f2a3d;--text:#e6edf6;--muted:#9aa8bd;--accent:#34d399;--accent2:#60a5fa;--warn:#fbbf24;--bad:#f87171;--max:1080px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,15,23,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--text)}
+.brand:hover{text-decoration:none}
+.logo{width:28px;height:28px}
+.links{display:flex;gap:22px;font-size:14px}
+.links a{color:var(--muted)}
+.links a:hover,.links a.active{color:var(--text);text-decoration:none}
+.hero{padding:56px 0 36px;background:radial-gradient(900px 420px at 15% -10%,rgba(52,211,153,.14),transparent 60%),radial-gradient(800px 400px at 90% 0%,rgba(96,165,250,.12),transparent 60%)}
+.eyebrow{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:4px 12px;margin-bottom:18px}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.12;margin:0 0 14px;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(16px,1.8vw,18px);color:var(--muted);max-width:760px;margin:0}
+.tool{padding:36px 0 64px}
+.layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h2{margin:0 0 14px;font-size:19px;letter-spacing:-.01em}
+.preset-row,.seg{display:flex;flex-wrap:wrap;gap:8px}
+.preset-row{margin-bottom:18px;align-items:center}
+.preset-row .lbl{font-size:13px;color:var(--muted);margin-right:4px}
+button{font:inherit;cursor:pointer}
+.chip{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:13px;font-weight:600}
+.chip:hover{border-color:var(--accent2)}
+.seg button{flex:1;min-width:90px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);font-weight:700}
+.seg button[aria-pressed="true"].long{background:rgba(52,211,153,.15);border-color:var(--accent);color:var(--accent)}
+.seg button[aria-pressed="true"].short{background:rgba(248,113,113,.14);border-color:var(--bad);color:var(--bad)}
+.seg.small button{padding:7px 10px;font-size:13px;min-width:60px;flex:0 0 auto}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1 / -1}
+label,.field .lbl{font-size:13px;color:var(--muted);font-weight:600}
+label small{font-weight:400;opacity:.85}
+input[type=number]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:16px;font-variant-numeric:tabular-nums}
+input[type=number]:focus{outline:2px solid rgba(96,165,250,.5);border-color:var(--accent2)}
+.inline{display:flex;gap:8px;align-items:center}
+.inline input{flex:1;min-width:0}
+.err{display:none;margin-top:16px;padding:12px 14px;border-radius:10px;border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);color:#fecaca;font-size:14px}
+.err.show{display:block}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.kpi .k{font-size:12.5px;color:var(--muted);display:block;margin-bottom:4px}
+.kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;word-break:break-all}
+.kpi .s{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+.kpi.wide{grid-column:1 / -1}
+.badge{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.02em;border-radius:999px;padding:3px 10px;margin-top:6px}
+.badge.pass{background:rgba(52,211,153,.15);color:var(--accent);border:1px solid rgba(52,211,153,.5)}
+.badge.fail{background:rgba(248,113,113,.14);color:var(--bad);border:1px solid rgba(248,113,113,.5)}
+.badge.na{background:var(--card);color:var(--muted);border:1px solid var(--line)}
+.sub-block{margin-top:18px}
+.sub-block h3{margin:0 0 8px;font-size:15.5px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12.5px}
+.table-wrap{overflow-x:auto}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+details{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 22px}
+summary{cursor:pointer;font-weight:700}
+details ul{color:var(--muted);padding-left:20px;margin:10px 0 0}
+details li{margin:5px 0}
+details code{color:var(--text);background:var(--bg2);padding:1px 5px;border-radius:5px;font-size:13px}
+.note{margin-top:26px;font-size:14px;color:var(--muted);border-left:3px solid var(--warn);padding-left:14px}
+footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.links a.hide-sm{display:none}}
+@media (max-width:520px){.fields,.kpis{grid-template-columns:1fr}.kpi.wide{grid-column:auto}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="/"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#131a29"/><path d="M4 22 L10 12 L16 19 L22 7 L28 22" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 24 H28" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/></svg>PatternRisk</a>
+      <div class="links">
+        <a class="hide-sm" href="/#architecture">Architecture</a>
+        <a class="hide-sm" href="/#risk">Risk Discipline</a>
+        <a class="hide-sm" href="/#review">Review Hub</a>
+        <a class="active" href="/calculator/" aria-current="page">Calculator</a>
+        <a href="/#contact">Contact</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Free tool · Runs in your browser</span>
+      <h1>PatternRisk<br><span>Perpetual Futures Position Sizing &amp; Liquidation Buffer Calculator</span></h1>
+      <p class="lead">Enter your direction, entry, official stop and a fixed maximum loss. The calculator sizes an isolated-margin position with fees included, then checks whether the stop sits inside liquidation with at least a 1.25× buffer and whether the risk-reward meets the 1.0 gate. No data leaves your device.</p>
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="wrap">
+      <div class="layout">
+        <section class="card" aria-labelledby="in-title">
+          <h2 id="in-title">Trade inputs</h2>
+          <div class="preset-row">
+            <span class="lbl">Examples:</span>
+            <button type="button" class="chip" id="exLong">Long example</button>
+            <button type="button" class="chip" id="exShort">Short example</button>
+            <button type="button" class="chip" id="exFail">High-leverage example</button>
+          </div>
+
+          <div class="field">
+            <span class="lbl">Direction</span>
+            <div class="seg" role="group" aria-label="Direction">
+              <button type="button" class="long" id="dirLong" aria-pressed="true">Long</button>
+              <button type="button" class="short" id="dirShort" aria-pressed="false">Short</button>
+            </div>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="entry">Entry Price</label>
+              <input type="number" id="entry" inputmode="decimal" step="any" min="0" value="100">
+            </div>
+            <div class="field">
+              <label for="stop">Official Stop-Loss Price</label>
+              <input type="number" id="stop" inputmode="decimal" step="any" min="0" value="98">
+            </div>
+            <div class="field full">
+              <label for="tp">Take-Profit Target <small>(optional, for RR)</small></label>
+              <input type="number" id="tp" inputmode="decimal" step="any" min="0" value="104">
+            </div>
+            <div class="field full">
+              <label for="maxloss">Fixed Max Loss per Trade (USDT)</label>
+              <div class="inline">
+                <input type="number" id="maxloss" inputmode="decimal" step="any" min="0" value="10">
+                <div class="seg small" role="group" aria-label="Max loss presets">
+                  <button type="button" class="chip" id="ml5" aria-pressed="false">5U</button>
+                  <button type="button" class="chip long" id="ml10" aria-pressed="true">10U</button>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fee">Estimated Round-Trip Fee %</label>
+              <input type="number" id="fee" inputmode="decimal" step="any" min="0" value="0.15">
+            </div>
+            <div class="field">
+              <label for="lev">Leverage (x)</label>
+              <input type="number" id="lev" inputmode="decimal" step="any" min="1" value="10">
+            </div>
+            <div class="field">
+              <label for="mmr">Maintenance Margin Rate %</label>
+              <input type="number" id="mmr" inputmode="decimal" step="any" min="0" value="0.4">
+            </div>
+          </div>
+          <div class="err" id="err" role="alert"></div>
+          <p class="muted small" style="margin:16px 0 0">Max loss is the worst-case loss if the stop fills, fees included. Quantity is not rounded to an exchange lot step.</p>
+        </section>
+
+        <section class="card" aria-labelledby="out-title" aria-live="polite">
+          <h2 id="out-title">Results</h2>
+          <div class="kpis">
+            <div class="kpi">
+              <span class="k">Position Size (Base Asset)</span>
+              <span class="v" id="oQty">—</span>
+              <span class="s" id="oQtySub">Contracts = base quantity for 1:1 USDT-margined contracts</span>
+            </div>
+            <div class="kpi">
+              <span class="k">Notional Value (USDT)</span>
+              <span class="v" id="oNotional">—</span>
+              <span class="s" id="oStopDist"></span>
+            </div>
+            <div class="kpi">
+              <span class="k">Required Isolated Margin (USDT)</span>
+              <span class="v" id="oMargin">—</span>
+              <span class="s" id="oMarginSub"></span>
+            </div>
+            <div class="kpi">
+              <span class="k">Estimated Loss at Stop, fees incl. (USDT)</span>
+              <span class="v" id="oLoss">—</span>
+              <span class="s" id="oFees"></span>
+            </div>
+            <div class="kpi wide">
+              <span class="k">Estimated Liquidation Price</span>
+              <span class="v" id="oLiq">—</span>
+              <span class="s" id="oLiqSub"></span>
+              <div><span class="k" style="margin-top:8px">Stop-to-Liquidation Buffer Multiple</span><span class="v" id="oBuf">—</span></div>
+              <span class="badge na" id="oBufBadge">—</span>
+              <span class="s" id="oBufHint"></span>
+            </div>
+            <div class="kpi wide">
+              <span class="k">Effective Risk-Reward Ratio (RR)</span>
+              <span class="v" id="oRR">—</span>
+              <span class="s" id="oRRSub"></span>
+              <div><span class="badge na" id="oRRBadge">—</span></div>
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <h3>40/60 Pullback Split Suggestion</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Leg</th><th>Share</th><th>Quantity</th><th>Notional (USDT)</th><th>Max loss share (USDT)</th></tr></thead>
+                <tbody>
+                  <tr><td>1st pullback limit</td><td>40%</td><td id="s40q">—</td><td id="s40n">—</td><td id="s40l">—</td></tr>
+                  <tr><td>Deeper pullback limit</td><td>60%</td><td id="s60q">—</td><td id="s60n">—</td><td id="s60l">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="muted small" style="margin:8px 0 0">Quantities are split at the same entry and the same official stop, so the combined worst-case loss stays within the max loss.</p>
+          </div>
+
+          <div class="sub-block">
+            <h3>50% / 30% / 20% Staged Take-Profit Breakdown</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Stage</th><th>Share</th><th>Quantity</th><th>Reference</th></tr></thead>
+                <tbody>
+                  <tr><td>TP1</td><td>50%</td><td id="t50">—</td><td class="muted">Then move stop to fee-inclusive breakeven</td></tr>
+                  <tr><td>TP2</td><td>30%</td><td id="t30">—</td><td id="t30ref" class="muted">Then lock stop at TP1 area</td></tr>
+                  <tr><td>Runner</td><td>20%</td><td id="t20">—</td><td class="muted">Structure trailing stop</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <details>
+        <summary>Formulas &amp; assumptions</summary>
+        <ul>
+          <li>Position size: <code>qty = max loss ÷ (|entry − stop| + fee rate × entry + fee rate × stop)</code>, where fee rate = round-trip fee % ÷ 2 ÷ 100. The max loss therefore includes the estimated entry and stop-exit fees.</li>
+          <li>Notional = <code>qty × entry</code>. Isolated margin = <code>notional ÷ leverage</code>.</li>
+          <li>Estimated liquidation (isolated, lowest maintenance tier, maintenance amount ≈ 0): long <code>entry × (1 − 1/L) ÷ (1 − MMR)</code>; short <code>entry × (1 + 1/L) ÷ (1 + MMR)</code>.</li>
+          <li>Buffer multiple = <code>|entry − liquidation| ÷ |entry − stop|</code>. PASS requires ≥ 1.25× and the liquidation price beyond the stop.</li>
+          <li>Price RR = <code>|target − entry| ÷ |entry − stop|</code>. Effective RR = <code>net profit at target ÷ loss at stop</code>, both after estimated round-trip fees. The ≥ 1.0 gate is checked on the effective RR.</li>
+          <li>If the buffer fails, the hint shows the highest leverage whose buffer is still ≥ 1.25×.</li>
+          <li>Estimates only. Exchange tiered maintenance rates, funding, slippage and contract-specific rules can change the real liquidation price; always compare with the exchange order preview.</li>
+        </ul>
+      </details>
+
+      <p class="note">PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss. This calculator only estimates; it does not place orders.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 PatternRisk · <a href="/">patternrisk.xyz</a></span>
+    <span>Research &amp; risk-management software · Not investment advice</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var BUF_MIN = 1.25, RR_MIN = 1.0;
+  var dir = "long";
+  var $ = function (id) { return document.getElementById(id); };
+  var ids = ["entry", "stop", "tp", "maxloss", "fee", "lev", "mmr"];
+
+  function num(id) {
+    var v = $(id).value.trim();
+    if (v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, d) {
+    if (!isFinite(n)) return "—";
+    return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtPrice(n) {
+    if (!isFinite(n)) return "—";
+    var a = Math.abs(n), d = a >= 1000 ? 2 : a >= 1 ? 4 : a >= 0.01 ? 6 : 8;
+    return fmt(n, d);
+  }
+  function fmtQty(n) {
+    if (!isFinite(n)) return "—";
+    var a = Math.abs(n), d = a >= 1000 ? 2 : 4;
+    return fmt(n, d);
+  }
+  function setBadge(el, state, text) {
+    el.className = "badge " + state;
+    el.textContent = text;
+  }
+  function setDir(d) {
+    dir = d;
+    $("dirLong").setAttribute("aria-pressed", d === "long" ? "true" : "false");
+    $("dirShort").setAttribute("aria-pressed", d === "short" ? "true" : "false");
+    calc();
+  }
+  function syncLossChips() {
+    var m = num("maxloss");
+    $("ml5").setAttribute("aria-pressed", m === 5 ? "true" : "false");
+    $("ml10").setAttribute("aria-pressed", m === 10 ? "true" : "false");
+    $("ml5").className = "chip" + (m === 5 ? " long" : "");
+    $("ml10").className = "chip" + (m === 10 ? " long" : "");
+  }
+  function clearOut() {
+    ["oQty", "oNotional", "oMargin", "oLoss", "oLiq", "oBuf", "oRR", "s40q", "s40n", "s40l", "s60q", "s60n", "s60l", "t50", "t30", "t20"].forEach(function (id) { $(id).textContent = "—"; });
+    ["oStopDist", "oMarginSub", "oFees", "oLiqSub", "oBufHint", "oRRSub"].forEach(function (id) { $(id).textContent = ""; });
+    setBadge($("oBufBadge"), "na", "—");
+    setBadge($("oRRBadge"), "na", "—");
+    $("t30ref").textContent = "Then lock stop at TP1 area";
+  }
+  function fail(msg) {
+    clearOut();
+    var e = $("err");
+    e.textContent = msg;
+    e.className = "err show";
+  }
+
+  function liqPrice(d, entry, lev, mmr) {
+    return d === "long" ? entry * (1 - 1 / lev) / (1 - mmr) : entry * (1 + 1 / lev) / (1 + mmr);
+  }
+  // Highest leverage (searching downward in 0.1x steps from the current leverage) with buffer >= 1.25.
+  function maxLevForBuffer(d, entry, stop, lev, mmr) {
+    var sd = Math.abs(entry - stop);
+    for (var L = Math.floor(lev * 10) / 10; L >= 1; L = Math.round((L - 0.1) * 10) / 10) {
+      var lp = liqPrice(d, entry, L, mmr);
+      var beyond = d === "long" ? lp < stop : lp > stop;
+      if (beyond && Math.abs(entry - lp) / sd >= BUF_MIN) return L;
+    }
+    return null;
+  }
+
+  function calc() {
+    syncLossChips();
+    var entry = num("entry"), stop = num("stop"), tp = num("tp"), maxloss = num("maxloss"),
+        feePct = num("fee"), lev = num("lev"), mmrPct = num("mmr");
+    var vals = [entry, stop, maxloss, feePct, lev, mmrPct];
+    if (vals.some(function (v) { return v === null; })) return fail("Please fill in entry, stop, max loss, fee, leverage and maintenance margin rate.");
+    if (vals.concat([tp === null ? 0 : tp]).some(function (v) { return isNaN(v); })) return fail("Inputs must be numbers.");
+    if (entry <= 0 || stop <= 0) return fail("Entry and stop prices must be greater than 0.");
+    if (maxloss <= 0) return fail("Max loss must be greater than 0.");
+    if (feePct < 0) return fail("Fee cannot be negative.");
+    if (lev < 1) return fail("Leverage must be at least 1x.");
+    if (mmrPct < 0 || mmrPct >= 100) return fail("Maintenance margin rate must be between 0% and 100%.");
+    if (dir === "long" && stop >= entry) return fail("For a long, the stop-loss must be below the entry price.");
+    if (dir === "short" && stop <= entry) return fail("For a short, the stop-loss must be above the entry price.");
+    if (tp !== null) {
+      if (tp <= 0) return fail("Take-profit target must be greater than 0.");
+      if (dir === "long" && tp <= entry) return fail("For a long, the take-profit target must be above the entry price.");
+      if (dir === "short" && tp >= entry) return fail("For a short, the take-profit target must be below the entry price.");
+    }
+    $("err").className = "err";
+
+    var feeRate = feePct / 2 / 100;
+    var mmr = mmrPct / 100;
+    var stopDist = Math.abs(entry - stop);
+    var unitLoss = stopDist + feeRate * entry + feeRate * stop;
+    var qty = maxloss / unitLoss;
+    var notional = qty * entry;
+    var margin = notional / lev;
+    var fees = qty * feeRate * (entry + stop);
+    var loss = qty * stopDist + fees;
+
+    $("oQty").textContent = fmtQty(qty);
+    $("oNotional").textContent = fmt(notional, 2);
+    $("oStopDist").textContent = "Stop distance " + fmt(stopDist / entry * 100, 2) + "%";
+    $("oMargin").textContent = fmt(margin, 2);
+    $("oMarginSub").textContent = "At " + fmt(lev, lev % 1 ? 1 : 0) + "x isolated";
+    $("oLoss").textContent = fmt(loss, 2);
+    $("oFees").textContent = "Of which fees ≈ " + fmt(fees, 2) + " USDT";
+
+    var liq = liqPrice(dir, entry, lev, mmr);
+    var liqDist = Math.abs(entry - liq);
+    var beyond = dir === "long" ? liq < stop : liq > stop;
+    if (dir === "long" && liq < 0) liq = 0;
+    var buf = liqDist / stopDist;
+    $("oLiq").textContent = fmtPrice(liq);
+    $("oLiqSub").textContent = "Distance from entry " + fmt(liqDist / entry * 100, 2) + "% · " + (dir === "long" ? "long" : "short") + " isolated";
+    $("oBuf").textContent = fmt(buf, 2) + "×";
+    if (beyond && buf >= BUF_MIN) {
+      setBadge($("oBufBadge"), "pass", "PASS ≥ 1.25×");
+      $("oBufHint").textContent = "Liquidation is beyond the stop with enough buffer.";
+    } else {
+      setBadge($("oBufBadge"), "fail", "FAIL < 1.25×");
+      var ml = maxLevForBuffer(dir, entry, stop, lev, mmr);
+      var why = beyond ? "Buffer is below 1.25×." : "Liquidation is reached before the stop.";
+      $("oBufHint").textContent = why + (ml ? " Lower leverage to " + fmt(ml, ml % 1 ? 1 : 0) + "x or below to pass." : " Even 1x does not pass with these inputs.");
+    }
+
+    if (tp === null) {
+      $("oRR").textContent = "—";
+      $("oRRSub").textContent = "Enter a take-profit target to compute RR.";
+      setBadge($("oRRBadge"), "na", "RR gate ≥ 1.0: not checked");
+    } else {
+      var reward = Math.abs(tp - entry);
+      var priceRR = reward / stopDist;
+      var netProfit = qty * reward - qty * feeRate * (entry + tp);
+      var effRR = netProfit / loss;
+      $("oRR").textContent = fmt(effRR, 2);
+      $("oRRSub").textContent = "Effective (fees incl.) · price RR " + fmt(priceRR, 2) + " · target " + fmtPrice(tp);
+      if (effRR >= RR_MIN) setBadge($("oRRBadge"), "pass", "PASS ≥ 1.0");
+      else setBadge($("oRRBadge"), "fail", "FAIL < 1.0");
+    }
+
+    var q40 = qty * 0.4, q60 = qty - q40;
+    $("s40q").textContent = fmtQty(q40); $("s40n").textContent = fmt(q40 * entry, 2); $("s40l").textContent = fmt(maxloss * 0.4, 2);
+    $("s60q").textContent = fmtQty(q60); $("s60n").textContent = fmt(q60 * entry, 2); $("s60l").textContent = fmt(maxloss * 0.6, 2);
+    $("t50").textContent = fmtQty(qty * 0.5);
+    $("t30").textContent = fmtQty(qty * 0.3);
+    $("t20").textContent = fmtQty(qty - qty * 0.5 - qty * 0.3);
+    $("t30ref").textContent = tp === null ? "Then lock stop at TP1 area" : "Target reference " + fmtPrice(tp) + "; then lock stop at TP1 area";
+  }
+
+  function load(ex) {
+    setDirSilent(ex.dir);
+    $("entry").value = ex.entry; $("stop").value = ex.stop; $("tp").value = ex.tp;
+    $("maxloss").value = ex.maxloss; $("fee").value = ex.fee; $("lev").value = ex.lev; $("mmr").value = ex.mmr;
+    calc();
+  }
+  function setDirSilent(d) {
+    dir = d;
+    $("dirLong").setAttribute("aria-pressed", d === "long" ? "true" : "false");
+    $("dirShort").setAttribute("aria-pressed", d === "short" ? "true" : "false");
+  }
+
+  $("dirLong").addEventListener("click", function () { setDir("long"); });
+  $("dirShort").addEventListener("click", function () { setDir("short"); });
+  $("ml5").addEventListener("click", function () { $("maxloss").value = 5; calc(); });
+  $("ml10").addEventListener("click", function () { $("maxloss").value = 10; calc(); });
+  $("exLong").addEventListener("click", function () { load({ dir: "long", entry: 100, stop: 98, tp: 104, maxloss: 10, fee: 0.15, lev: 10, mmr: 0.4 }); });
+  $("exShort").addEventListener("click", function () { load({ dir: "short", entry: 100, stop: 102, tp: 96, maxloss: 10, fee: 0.15, lev: 10, mmr: 0.4 }); });
+  $("exFail").addEventListener("click", function () { load({ dir: "long", entry: 100, stop: 95, tp: 110, maxloss: 10, fee: 0.15, lev: 25, mmr: 0.4 }); });
+  ids.forEach(function (id) { $(id).addEventListener("input", calc); });
+  calc();
+})();
+</script>
+</body>
+</html>
