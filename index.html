@@ -63,7 +63,12 @@ h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 12px;letter-spacing:-.015em}
 .kv li span{color:var(--muted)}
 footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media (max-width:860px){.grid,.grid-2,.contact{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.scores{grid-template-columns:repeat(2,1fr)}.links a.hide-sm{display:none}}
+.navright{display:flex;align-items:center;gap:18px}
+.langsw{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:2px;flex:0 0 auto}
+.langsw button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;line-height:1.4}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:#062015}
+.langsw .sep{color:var(--line);font-size:12px}
+@media (max-width:860px){.grid,.grid-2,.contact{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.scores{grid-template-columns:repeat(2,1fr)}.links a.hide-sm{display:none}.navright{gap:10px}.wrap{padding:0 14px}}
 </style>
 </head>
 <body>
@@ -71,12 +76,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <div class="wrap">
     <nav>
       <a class="brand" href="#top"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#131a29"/><path d="M4 22 L10 12 L16 19 L22 7 L28 22" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 24 H28" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/></svg>PatternRisk</a>
+      <div class="navright">
       <div class="links">
-        <a class="hide-sm" href="#architecture">Architecture</a>
-        <a class="hide-sm" href="#risk">Risk Discipline</a>
-        <a class="hide-sm" href="#review">Review Hub</a>
-        <a href="/calculator/">Calculator</a>
-        <a href="#contact">Contact</a>
+        <a class="hide-sm" href="#architecture" data-i18n="nav.arch">Architecture</a>
+        <a class="hide-sm" href="#risk" data-i18n="nav.risk">Risk Discipline</a>
+        <a class="hide-sm" href="#review" data-i18n="nav.review">Review Hub</a>
+        <a href="/calculator/" data-i18n="nav.calc">Calculator</a>
+        <a class="hide-sm" href="#contact" data-i18n="nav.contact">Contact</a>
+      </div>
+      <div class="langsw" role="group" aria-label="Language / 语言"><button type="button" data-lang="en" aria-pressed="true">EN</button><span class="sep">/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
       </div>
     </nav>
   </div>
@@ -85,63 +93,63 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <main id="top">
   <div class="hero">
     <div class="wrap">
-      <span class="eyebrow">Crypto perpetual futures · Market structure</span>
-      <h1>PatternRisk<br><span>Algorithmic Market Structure Scanner &amp; Perpetual Futures Risk Engine</span></h1>
-      <p class="lead">PatternRisk detects mirrored head-and-shoulders top and inverse head-and-shoulders structures across Binance and OKX perpetual futures on the 15-minute, 1-hour and 4-hour timeframes, scores each setup on four dimensions, and pairs every signal with deterministic, hard-coded risk rules.</p>
+      <span class="eyebrow" data-i18n="hero.eyebrow">Crypto perpetual futures · Market structure</span>
+      <h1>PatternRisk<br><span data-i18n="hero.sub">Algorithmic Market Structure Scanner &amp; Perpetual Futures Risk Engine</span></h1>
+      <p class="lead" data-i18n="hero.lead">PatternRisk detects mirrored head-and-shoulders top and inverse head-and-shoulders structures across Binance and OKX perpetual futures on the 15-minute, 1-hour and 4-hour timeframes, scores each setup on four dimensions, and pairs every signal with deterministic, hard-coded risk rules.</p>
       <div class="cta">
-        <a class="btn primary" href="mailto:founder@patternrisk.xyz">Request early access</a>
-        <a class="btn ghost" href="/calculator/">Try Risk Calculator</a>
-        <a class="btn ghost" href="https://github.com/JamesKu2023/hs-scanner" rel="noopener">Scanner on GitHub</a>
-        <a class="btn ghost" href="https://jamesku2023.github.io/hs-review-hub/" rel="noopener">Live review hub</a>
+        <a class="btn primary" href="mailto:founder@patternrisk.xyz" data-i18n="cta.early">Request early access</a>
+        <a class="btn ghost" href="/calculator/" data-i18n="cta.calc">Try Risk Calculator</a>
+        <a class="btn ghost" href="https://github.com/JamesKu2023/hs-scanner" rel="noopener" data-i18n="cta.github">Scanner on GitHub</a>
+        <a class="btn ghost" href="https://jamesku2023.github.io/hs-review-hub/" rel="noopener" data-i18n="cta.review">Live review hub</a>
       </div>
     </div>
   </div>
 
   <section id="architecture">
     <div class="wrap">
-      <h2>Core architecture</h2>
-      <p class="sub">Three components that work together: find the structure, enforce the risk, and review the outcome honestly.</p>
+      <h2 data-i18n="arch.h2">Core architecture</h2>
+      <p class="sub" data-i18n="arch.sub">Three components that work together: find the structure, enforce the risk, and review the outcome honestly.</p>
       <div class="grid">
         <div class="card">
-          <span class="tag">Module 01</span>
-          <h3>Pattern Scanner Engine</h3>
+          <span class="tag" data-i18n="m1.tag">Module 01</span>
+          <h3 data-i18n="m1.h3">Pattern Scanner Engine</h3>
           <ul>
-            <li>Multi-timeframe 15m / 1H / 4H detection</li>
-            <li>Mirrored head-and-shoulders top (short) and inverse head-and-shoulders (long)</li>
-            <li>Binance and OKX perpetual futures</li>
-            <li>Real-time chart rendering</li>
-            <li>Instant Telegram alert delivery</li>
+            <li data-i18n="m1.l1">Multi-timeframe 15m / 1H / 4H detection</li>
+            <li data-i18n="m1.l2">Mirrored head-and-shoulders top (short) and inverse head-and-shoulders (long)</li>
+            <li data-i18n="m1.l3">Binance and OKX perpetual futures</li>
+            <li data-i18n="m1.l4">Real-time chart rendering</li>
+            <li data-i18n="m1.l5">Instant Telegram alert delivery</li>
           </ul>
           <a href="https://github.com/JamesKu2023/hs-scanner" rel="noopener">github.com/JamesKu2023/hs-scanner →</a>
         </div>
         <div class="card">
-          <span class="tag">Module 02</span>
-          <h3>Execution &amp; Hard Risk Guard</h3>
+          <span class="tag" data-i18n="m2.tag">Module 02</span>
+          <h3 data-i18n="m2.h3">Execution &amp; Hard Risk Guard</h3>
           <ul>
-            <li>Deterministic position sizing from a fixed maximum loss per trade, fees included</li>
-            <li>Isolated-margin native exchange stop-loss (<code>STOP_MARKET</code>)</li>
-            <li>40/60 pullback limit-entry discipline</li>
-            <li>Staged take-profit with breakeven trailing-stop automation</li>
+            <li data-i18n="m2.l1">Deterministic position sizing from a fixed maximum loss per trade, fees included</li>
+            <li data-i18n-html="m2.l2">Isolated-margin native exchange stop-loss (<code>STOP_MARKET</code>)</li>
+            <li data-i18n="m2.l3">40/60 pullback limit-entry discipline</li>
+            <li data-i18n="m2.l4">Staged take-profit with breakeven trailing-stop automation</li>
           </ul>
         </div>
         <div class="card">
-          <span class="tag">Module 03</span>
-          <h3>Out-of-Sample Review Hub</h3>
+          <span class="tag" data-i18n="m3.tag">Module 03</span>
+          <h3 data-i18n="m3.h3">Out-of-Sample Review Hub</h3>
           <ul>
-            <li>Transparent post-trade attribution</li>
-            <li>Strategy journal with chart records</li>
-            <li>Periodic and recurring-mistake reviews</li>
+            <li data-i18n="m3.l1">Transparent post-trade attribution</li>
+            <li data-i18n="m3.l2">Strategy journal with chart records</li>
+            <li data-i18n="m3.l3">Periodic and recurring-mistake reviews</li>
           </ul>
-          <a href="https://jamesku2023.github.io/hs-review-hub/" rel="noopener">Open the review hub →</a>
+          <a href="https://jamesku2023.github.io/hs-review-hub/" rel="noopener" data-i18n="m3.link">Open the review hub →</a>
         </div>
       </div>
 
       <div class="card" style="margin-top:18px">
-        <h3>Four-dimension automated scoring</h3>
-        <p>Every detected structure is scored on four separate dimensions, so signal quality is visible at a glance before any entry decision.</p>
+        <h3 data-i18n="score.h3">Four-dimension automated scoring</h3>
+        <p data-i18n="score.p">Every detected structure is scored on four separate dimensions, so signal quality is visible at a glance before any entry decision.</p>
         <div class="scores">
-          <div class="score"><b>/100</b><span>Structure</span></div>
-          <div class="score"><b>/100</b><span>Volume</span></div>
+          <div class="score"><b>/100</b><span data-i18n="score.s1">Structure</span></div>
+          <div class="score"><b>/100</b><span data-i18n="score.s2">Volume</span></div>
           <div class="score"><b>/50</b><span>RSI</span></div>
           <div class="score"><b>/50</b><span>MACD</span></div>
         </div>
@@ -151,57 +159,57 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
   <section id="risk">
     <div class="wrap">
-      <h2>Hard risk discipline</h2>
-      <p class="sub">Risk rules are deterministic and enforced by code, not left to discretion in the moment.</p>
+      <h2 data-i18n="risk.h2">Hard risk discipline</h2>
+      <p class="sub" data-i18n="risk.sub">Risk rules are deterministic and enforced by code, not left to discretion in the moment.</p>
       <div class="rules">
-        <div class="rule"><i>1</i><p><strong>Fixed maximum loss per trade</strong>Position size is computed from a fixed maximum loss, including estimated fees.</p></div>
-        <div class="rule"><i>2</i><p><strong>Isolated margin only</strong>Positions use isolated margin so risk stays contained to the trade.</p></div>
-        <div class="rule"><i>3</i><p><strong>Native stop inside liquidation</strong>An exchange-native <code>STOP_MARKET</code> stop sits inside the liquidation price with at least a 1.25× buffer.</p></div>
-        <div class="rule"><i>4</i><p><strong>Pullback limit entries</strong>Entries use 40/60 split limit orders on pullbacks to the neckline instead of chasing price at market.</p></div>
-        <div class="rule"><i>5</i><p><strong>Staged take-profit</strong>Profits are taken in stages, and the stop is moved to breakeven (fees included) after the first target fills.</p></div>
-        <div class="rule"><i>6</i><p><strong>No adding to losers</strong>Losing positions are never averaged down.</p></div>
+        <div class="rule"><i>1</i><p><strong data-i18n="r1.t">Fixed maximum loss per trade</strong><span data-i18n="r1.d">Position size is computed from a fixed maximum loss, including estimated fees.</span></p></div>
+        <div class="rule"><i>2</i><p><strong data-i18n="r2.t">Isolated margin only</strong><span data-i18n="r2.d">Positions use isolated margin so risk stays contained to the trade.</span></p></div>
+        <div class="rule"><i>3</i><p><strong data-i18n="r3.t">Native stop inside liquidation</strong><span data-i18n-html="r3.d">An exchange-native <code>STOP_MARKET</code> stop sits inside the liquidation price with at least a 1.25× buffer.</span></p></div>
+        <div class="rule"><i>4</i><p><strong data-i18n="r4.t">Pullback limit entries</strong><span data-i18n="r4.d">Entries use 40/60 split limit orders on pullbacks to the neckline instead of chasing price at market.</span></p></div>
+        <div class="rule"><i>5</i><p><strong data-i18n="r5.t">Staged take-profit</strong><span data-i18n="r5.d">Profits are taken in stages, and the stop is moved to breakeven (fees included) after the first target fills.</span></p></div>
+        <div class="rule"><i>6</i><p><strong data-i18n="r6.t">No adding to losers</strong><span data-i18n="r6.d">Losing positions are never averaged down.</span></p></div>
       </div>
-      <p class="note">PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss.</p>
+      <p class="note" data-i18n="risk.note">PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss.</p>
     </div>
   </section>
 
   <section id="review">
     <div class="wrap">
-      <h2>Open source &amp; live review hub</h2>
-      <p class="sub">The scanner and the review journal are public, so the methodology and the post-trade record can be inspected directly.</p>
+      <h2 data-i18n="rev.h2">Open source &amp; live review hub</h2>
+      <p class="sub" data-i18n="rev.sub">The scanner and the review journal are public, so the methodology and the post-trade record can be inspected directly.</p>
       <div class="grid-2">
         <div class="card">
-          <h3>Pattern Scanner</h3>
-          <p>Source code for the multi-timeframe head-and-shoulders scanner, scoring, chart rendering and alert delivery.</p>
+          <h3 data-i18n="rev.c1h">Pattern Scanner</h3>
+          <p data-i18n="rev.c1p">Source code for the multi-timeframe head-and-shoulders scanner, scoring, chart rendering and alert delivery.</p>
           <a href="https://github.com/JamesKu2023/hs-scanner" rel="noopener">github.com/JamesKu2023/hs-scanner →</a>
         </div>
         <div class="card">
-          <h3>Review Hub</h3>
-          <p>Out-of-sample post-trade attribution and strategy journal.</p>
+          <h3 data-i18n="rev.c2h">Review Hub</h3>
+          <p data-i18n="rev.c2p">Out-of-sample post-trade attribution and strategy journal.</p>
           <a href="https://jamesku2023.github.io/hs-review-hub/" rel="noopener">jamesku2023.github.io/hs-review-hub →</a><br>
           <a href="https://github.com/JamesKu2023/hs-review-hub" rel="noopener">github.com/JamesKu2023/hs-review-hub →</a>
         </div>
       </div>
-      <p class="note" style="border-left-color:var(--accent2)">Built with AI-assisted engineering workflows: autonomous multi-agent research, risk validation and continuous regression testing.</p>
+      <p class="note" style="border-left-color:var(--accent2)" data-i18n="rev.note">Built with AI-assisted engineering workflows: autonomous multi-agent research, risk validation and continuous regression testing.</p>
     </div>
   </section>
 
   <section id="contact">
     <div class="wrap">
-      <h2>Contact &amp; early access</h2>
-      <p class="sub">For early access, research collaboration or questions about the scanner and risk engine, get in touch.</p>
+      <h2 data-i18n="ct.h2">Contact &amp; early access</h2>
+      <p class="sub" data-i18n="ct.sub">For early access, research collaboration or questions about the scanner and risk engine, get in touch.</p>
       <div class="contact">
         <div class="card">
           <ul class="kv">
-            <li><span>Founder</span><strong>Wenfeng Qu</strong></li>
-            <li><span>Email</span><a href="mailto:founder@patternrisk.xyz">founder@patternrisk.xyz</a></li>
+            <li><span data-i18n="ct.founder">Founder</span><strong data-i18n="ct.name">Wenfeng Qu</strong></li>
+            <li><span data-i18n="ct.email">Email</span><a href="mailto:founder@patternrisk.xyz">founder@patternrisk.xyz</a></li>
             <li><span>X</span><a href="https://x.com/Mackqu" rel="noopener">@Mackqu</a></li>
           </ul>
         </div>
         <div class="card">
-          <h3>Early access</h3>
-          <p>Send a short note about how you trade perpetual futures and what you would like to evaluate.</p>
-          <a class="btn primary" href="mailto:founder@patternrisk.xyz?subject=PatternRisk%20early%20access">Email the founder</a>
+          <h3 data-i18n="ct.eah">Early access</h3>
+          <p data-i18n="ct.eap">Send a short note about how you trade perpetual futures and what you would like to evaluate.</p>
+          <a class="btn primary" href="mailto:founder@patternrisk.xyz?subject=PatternRisk%20early%20access" data-i18n="ct.btn">Email the founder</a>
         </div>
       </div>
     </div>
@@ -211,8 +219,88 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <footer>
   <div class="wrap">
     <span>© 2026 PatternRisk · patternrisk.xyz</span>
-    <span>Research &amp; risk-management software · Not investment advice</span>
+    <span data-i18n="ft.note">Research &amp; risk-management software · Not investment advice</span>
   </div>
 </footer>
+<script>
+(function () {
+  "use strict";
+  var KEY = "patternrisk_lang";
+  var T = {
+    en: {
+      "title": "PatternRisk — Algorithmic Market Structure Scanner & Perpetual Futures Risk Engine",
+      "nav.arch": "Architecture", "nav.risk": "Risk Discipline", "nav.review": "Review Hub", "nav.calc": "Calculator", "nav.contact": "Contact",
+      "hero.eyebrow": "Crypto perpetual futures · Market structure",
+      "hero.sub": "Algorithmic Market Structure Scanner & Perpetual Futures Risk Engine",
+      "hero.lead": "PatternRisk detects mirrored head-and-shoulders top and inverse head-and-shoulders structures across Binance and OKX perpetual futures on the 15-minute, 1-hour and 4-hour timeframes, scores each setup on four dimensions, and pairs every signal with deterministic, hard-coded risk rules.",
+      "cta.early": "Request early access", "cta.calc": "Try Risk Calculator", "cta.github": "Scanner on GitHub", "cta.review": "Live review hub",
+      "arch.h2": "Core architecture", "arch.sub": "Three components that work together: find the structure, enforce the risk, and review the outcome honestly.",
+      "m1.tag": "Module 01", "m1.h3": "Pattern Scanner Engine", "m1.l1": "Multi-timeframe 15m / 1H / 4H detection", "m1.l2": "Mirrored head-and-shoulders top (short) and inverse head-and-shoulders (long)", "m1.l3": "Binance and OKX perpetual futures", "m1.l4": "Real-time chart rendering", "m1.l5": "Instant Telegram alert delivery",
+      "m2.tag": "Module 02", "m2.h3": "Execution & Hard Risk Guard", "m2.l1": "Deterministic position sizing from a fixed maximum loss per trade, fees included", "m2.l2": "Isolated-margin native exchange stop-loss (<code>STOP_MARKET</code>)", "m2.l3": "40/60 pullback limit-entry discipline", "m2.l4": "Staged take-profit with breakeven trailing-stop automation",
+      "m3.tag": "Module 03", "m3.h3": "Out-of-Sample Review Hub", "m3.l1": "Transparent post-trade attribution", "m3.l2": "Strategy journal with chart records", "m3.l3": "Periodic and recurring-mistake reviews", "m3.link": "Open the review hub →",
+      "score.h3": "Four-dimension automated scoring", "score.p": "Every detected structure is scored on four separate dimensions, so signal quality is visible at a glance before any entry decision.", "score.s1": "Structure", "score.s2": "Volume",
+      "risk.h2": "Hard risk discipline", "risk.sub": "Risk rules are deterministic and enforced by code, not left to discretion in the moment.",
+      "r1.t": "Fixed maximum loss per trade", "r1.d": "Position size is computed from a fixed maximum loss, including estimated fees.",
+      "r2.t": "Isolated margin only", "r2.d": "Positions use isolated margin so risk stays contained to the trade.",
+      "r3.t": "Native stop inside liquidation", "r3.d": "An exchange-native <code>STOP_MARKET</code> stop sits inside the liquidation price with at least a 1.25× buffer.",
+      "r4.t": "Pullback limit entries", "r4.d": "Entries use 40/60 split limit orders on pullbacks to the neckline instead of chasing price at market.",
+      "r5.t": "Staged take-profit", "r5.d": "Profits are taken in stages, and the stop is moved to breakeven (fees included) after the first target fills.",
+      "r6.t": "No adding to losers", "r6.d": "Losing positions are never averaged down.",
+      "risk.note": "PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss.",
+      "rev.h2": "Open source & live review hub", "rev.sub": "The scanner and the review journal are public, so the methodology and the post-trade record can be inspected directly.",
+      "rev.c1h": "Pattern Scanner", "rev.c1p": "Source code for the multi-timeframe head-and-shoulders scanner, scoring, chart rendering and alert delivery.",
+      "rev.c2h": "Review Hub", "rev.c2p": "Out-of-sample post-trade attribution and strategy journal.",
+      "rev.note": "Built with AI-assisted engineering workflows: autonomous multi-agent research, risk validation and continuous regression testing.",
+      "ct.h2": "Contact & early access", "ct.sub": "For early access, research collaboration or questions about the scanner and risk engine, get in touch.",
+      "ct.founder": "Founder", "ct.name": "Wenfeng Qu", "ct.email": "Email", "ct.eah": "Early access", "ct.eap": "Send a short note about how you trade perpetual futures and what you would like to evaluate.", "ct.btn": "Email the founder",
+      "ft.note": "Research & risk-management software · Not investment advice"
+    },
+    zh: {
+      "title": "PatternRisk — 算法市场结构扫描与永续合约风控引擎",
+      "nav.arch": "核心架构", "nav.risk": "风控纪律", "nav.review": "复盘中心", "nav.calc": "计算器", "nav.contact": "联系我们",
+      "hero.eyebrow": "加密永续合约 · 市场结构",
+      "hero.sub": "算法市场结构扫描与永续合约风控引擎",
+      "hero.lead": "PatternRisk 在币安与欧易永续合约的 15 分钟、1 小时和 4 小时周期上识别互为镜像的头肩顶与倒头肩结构，从四个维度为每个形态评分，并为每个信号配套确定性的硬编码风控规则。",
+      "cta.early": "申请抢先体验", "cta.calc": "试用风控计算器", "cta.github": "GitHub 上的扫描器", "cta.review": "在线复盘中心",
+      "arch.h2": "核心架构", "arch.sub": "三个协同工作的模块：识别结构、执行风控、如实复盘结果。",
+      "m1.tag": "模块 01", "m1.h3": "形态扫描引擎", "m1.l1": "15m / 1H / 4H 多周期识别", "m1.l2": "互为镜像的头肩顶（做空）与倒头肩（做多）", "m1.l3": "覆盖币安与欧易永续合约", "m1.l4": "实时绘制图表", "m1.l5": "Telegram 即时推送提醒",
+      "m2.tag": "模块 02", "m2.h3": "执行与硬风控守卫", "m2.l1": "按单笔固定最大亏损确定性计算仓位，含手续费", "m2.l2": "逐仓模式下的交易所原生止损（<code>STOP_MARKET</code>）", "m2.l3": "40/60 回踩限价入场纪律", "m2.l4": "分批止盈，并自动将止损移至保本",
+      "m3.tag": "模块 03", "m3.h3": "样本外复盘中心", "m3.l1": "透明的交易后归因", "m3.l2": "带图表记录的策略日志", "m3.l3": "定期复盘与重复错误复盘", "m3.link": "打开复盘中心 →",
+      "score.h3": "四维自动评分", "score.p": "每个识别出的结构都按四个独立维度分别评分，入场决策前即可一眼看出信号质量。", "score.s1": "形态", "score.s2": "量能",
+      "risk.h2": "硬风控纪律", "risk.sub": "风控规则是确定性的，由代码强制执行，不靠临场主观判断。",
+      "r1.t": "单笔固定最大亏损", "r1.d": "仓位按固定最大亏损计算，并计入预估手续费。",
+      "r2.t": "仅使用逐仓", "r2.d": "仓位使用逐仓模式，风险限定在该笔交易之内。",
+      "r3.t": "原生止损位于强平价内侧", "r3.d": "交易所原生 <code>STOP_MARKET</code> 止损位于强平价内侧，并保留至少 1.25× 缓冲。",
+      "r4.t": "回踩限价入场", "r4.d": "入场采用回踩颈线的 40/60 拆分限价单，不市价追单。",
+      "r5.t": "分批止盈", "r5.d": "利润分批兑现；第一止盈成交后，将止损移至含手续费的保本价。",
+      "r6.t": "禁止亏损加仓", "r6.d": "亏损仓位绝不摊平加仓。",
+      "risk.note": "PatternRisk 是研究与风险管理软件。本站任何内容均不构成投资建议或交易邀约。使用杠杆交易永续合约存在重大亏损风险。",
+      "rev.h2": "开源与在线复盘中心", "rev.sub": "扫描器与复盘日志均公开，方法论与交易后记录可直接查验。",
+      "rev.c1h": "形态扫描器", "rev.c1p": "多周期头肩扫描、评分、图表绘制与提醒推送的源代码。",
+      "rev.c2h": "复盘中心", "rev.c2p": "样本外交易后归因与策略日志。",
+      "rev.note": "采用 AI 辅助工程流程构建：自主多智能体研究、风控校验与持续回归测试。",
+      "ct.h2": "联系与抢先体验", "ct.sub": "如需抢先体验、研究合作，或咨询扫描器与风控引擎，欢迎联系。",
+      "ct.founder": "创始人", "ct.name": "渠文峰", "ct.email": "邮箱", "ct.eah": "抢先体验", "ct.eap": "请简要说明你如何交易永续合约，以及希望评估哪些内容。", "ct.btn": "给创始人发邮件",
+      "ft.note": "研究与风险管理软件 · 非投资建议"
+    }
+  };
+  function read() { try { var v = localStorage.getItem(KEY); return v === "zh" ? "zh" : "en"; } catch (e) { return "en"; } }
+  function save(l) { try { localStorage.setItem(KEY, l); } catch (e) {} }
+  function apply(l) {
+    var d = T[l] || T.en;
+    document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
+    document.title = d.title;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { var k = el.getAttribute("data-i18n"); if (d[k] != null) el.textContent = d[k]; });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (el) { var k = el.getAttribute("data-i18n-html"); if (d[k] != null) el.innerHTML = d[k]; });
+    document.querySelectorAll(".langsw button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === l ? "true" : "false"); });
+  }
+  document.querySelectorAll(".langsw button").forEach(function (b) {
+    b.addEventListener("click", function () { var l = b.getAttribute("data-lang"); save(l); apply(l); });
+  });
+  window.addEventListener("storage", function (e) { if (e.key === KEY) apply(read()); });
+  window.addEventListener("pageshow", function () { apply(read()); });
+  apply(read());
+})();
+</script>
 </body>
 </html>

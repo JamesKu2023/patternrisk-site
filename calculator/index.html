@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PatternRisk — Perpetual Futures Position Sizing &amp; Liquidation Buffer Calculator</title>
-<meta name="description" content="Free client-side calculator: size an isolated-margin perpetual futures position from a fixed maximum loss including fees, check the stop-to-liquidation buffer (≥ 1.25×), the risk-reward gate (≥ 1.0), 40/60 pullback split and 50/30/20 staged take-profit.">
+<meta name="description" content="Free client-side calculator: size an isolated-margin perpetual futures position from a fixed maximum loss or a % of account balance, including fees, round down to the exchange lot step, check the stop-to-liquidation buffer (≥ 1.25×), the risk-reward gate (≥ 1.0), 40/60 pullback split and 50/30/20 staged take-profit. English / 中文.">
 <meta property="og:title" content="PatternRisk — Position Sizing &amp; Liquidation Buffer Calculator">
 <meta property="og:description" content="Size isolated-margin perpetual futures positions from a fixed max loss, and check liquidation buffer and risk-reward gates.">
 <meta property="og:url" content="https://patternrisk.xyz/calculator/">
@@ -14,18 +14,23 @@
 :root{--bg:#0b0f17;--bg2:#0f1522;--card:#131a29;--line:#1f2a3d;--text:#e6edf6;--muted:#9aa8bd;--accent:#34d399;--accent2:#60a5fa;--warn:#fbbf24;--bad:#f87171;--max:1080px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--accent2);text-decoration:none}
 a:hover{text-decoration:underline}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
 header{position:sticky;top:0;z-index:10;background:rgba(11,15,23,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--text)}
 .brand:hover{text-decoration:none}
 .logo{width:28px;height:28px}
+.navright{display:flex;align-items:center;gap:18px;min-width:0}
 .links{display:flex;gap:22px;font-size:14px}
-.links a{color:var(--muted)}
+.links a{color:var(--muted);white-space:nowrap}
 .links a:hover,.links a.active{color:var(--text);text-decoration:none}
+.langsw{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:2px;flex:0 0 auto}
+.langsw button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;line-height:1.4}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:#062015}
+.langsw .sep{color:var(--line);font-size:12px}
 .hero{padding:56px 0 36px;background:radial-gradient(900px 420px at 15% -10%,rgba(52,211,153,.14),transparent 60%),radial-gradient(800px 400px at 90% 0%,rgba(96,165,250,.12),transparent 60%)}
 .eyebrow{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:4px 12px;margin-bottom:18px}
 h1{font-size:clamp(28px,4.2vw,44px);line-height:1.12;margin:0 0 14px;letter-spacing:-.02em}
@@ -41,21 +46,36 @@ h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-b
 button{font:inherit;cursor:pointer}
 .chip{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:13px;font-weight:600}
 .chip:hover{border-color:var(--accent2)}
+.chip:disabled{opacity:.55;cursor:progress}
+.chip.on{background:rgba(52,211,153,.15);border-color:var(--accent);color:var(--accent)}
 .seg button{flex:1;min-width:90px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);font-weight:700}
 .seg button[aria-pressed="true"].long{background:rgba(52,211,153,.15);border-color:var(--accent);color:var(--accent)}
 .seg button[aria-pressed="true"].short{background:rgba(248,113,113,.14);border-color:var(--bad);color:var(--bad)}
-.seg.small button{padding:7px 10px;font-size:13px;min-width:60px;flex:0 0 auto}
+.seg button[aria-pressed="true"].mode{background:rgba(96,165,250,.14);border-color:var(--accent2);color:var(--accent2)}
+.seg.small button{padding:7px 10px;font-size:13px;min-width:0;flex:0 0 auto}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field.full{grid-column:1 / -1}
 label,.field .lbl{font-size:13px;color:var(--muted);font-weight:600}
 label small{font-weight:400;opacity:.85}
-input[type=number]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:16px;font-variant-numeric:tabular-nums}
-input[type=number]:focus{outline:2px solid rgba(96,165,250,.5);border-color:var(--accent2)}
-.inline{display:flex;gap:8px;align-items:center}
-.inline input{flex:1;min-width:0}
+input[type=number],input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:16px;font-variant-numeric:tabular-nums}
+input[type=number]:focus,input[type=text]:focus{outline:2px solid rgba(96,165,250,.5);border-color:var(--accent2)}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline input{flex:1 1 120px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.riskbox{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(15,21,34,.55)}
+.riskbox .seg{margin:8px 0 12px}
+.riskbox .fields{margin-top:10px}
+.derived{margin-top:10px;font-size:14px;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.bnbox{margin-top:16px;padding:14px;border:1px dashed rgba(96,165,250,.4);border-radius:12px}
+.bnbox .preset-row{margin:10px 0 0}
+.bnstatus{margin-top:8px;font-size:13px;color:var(--muted);min-height:1.2em;word-break:break-word}
+.bnstatus.ok{color:var(--accent)}
+.bnstatus.bad{color:var(--warn)}
 .err{display:none;margin-top:16px;padding:12px 14px;border-radius:10px;border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);color:#fecaca;font-size:14px}
 .err.show{display:block}
+.warnbox{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);color:#fde68a;font-size:13.5px}
+.warnbox.show{display:block}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
 .kpi .k{font-size:12.5px;color:var(--muted);display:block;margin-bottom:4px}
@@ -79,12 +99,13 @@ details{margin-top:22px;background:var(--card);border:1px solid var(--line);bord
 summary{cursor:pointer;font-weight:700}
 details ul{color:var(--muted);padding-left:20px;margin:10px 0 0}
 details li{margin:5px 0}
-details code{color:var(--text);background:var(--bg2);padding:1px 5px;border-radius:5px;font-size:13px}
+details code{color:var(--text);background:var(--bg2);padding:1px 5px;border-radius:5px;font-size:13px;word-break:break-word}
 .note{margin-top:26px;font-size:14px;color:var(--muted);border-left:3px solid var(--warn);padding-left:14px}
 footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media (max-width:860px){.layout{grid-template-columns:1fr}.links a.hide-sm{display:none}}
-@media (max-width:520px){.fields,.kpis{grid-template-columns:1fr}.kpi.wide{grid-column:auto}.card{padding:18px}}
+[hidden]{display:none!important}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.links a.hide-sm{display:none}.navright{gap:12px}}
+@media (max-width:520px){.fields,.kpis{grid-template-columns:1fr}.kpi.wide{grid-column:auto}.card{padding:18px}.wrap{padding:0 14px}.links{gap:12px}.brand{font-size:16px}.riskbox,.bnbox{padding:12px}}
 </style>
 </head>
 <body>
@@ -92,12 +113,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <div class="wrap">
     <nav>
       <a class="brand" href="/"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#131a29"/><path d="M4 22 L10 12 L16 19 L22 7 L28 22" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 24 H28" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/></svg>PatternRisk</a>
+      <div class="navright">
       <div class="links">
-        <a class="hide-sm" href="/#architecture">Architecture</a>
-        <a class="hide-sm" href="/#risk">Risk Discipline</a>
-        <a class="hide-sm" href="/#review">Review Hub</a>
-        <a class="active" href="/calculator/" aria-current="page">Calculator</a>
-        <a href="/#contact">Contact</a>
+        <a class="hide-sm" href="/#architecture" data-i18n="nav.arch">Architecture</a>
+        <a class="hide-sm" href="/#risk" data-i18n="nav.risk">Risk Discipline</a>
+        <a class="hide-sm" href="/#review" data-i18n="nav.review">Review Hub</a>
+        <a class="active" href="/calculator/" aria-current="page" data-i18n="nav.calc">Calculator</a>
+        <a class="hide-sm" href="/#contact" data-i18n="nav.contact">Contact</a>
+      </div>
+      <div class="langsw" role="group" aria-label="Language / 语言"><button type="button" data-lang="en" aria-pressed="true">EN</button><span class="sep">/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
       </div>
     </nav>
   </div>
@@ -106,9 +130,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <main>
   <div class="hero">
     <div class="wrap">
-      <span class="eyebrow">Free tool · Runs in your browser</span>
-      <h1>PatternRisk<br><span>Perpetual Futures Position Sizing &amp; Liquidation Buffer Calculator</span></h1>
-      <p class="lead">Enter your direction, entry, official stop and a fixed maximum loss. The calculator sizes an isolated-margin position with fees included, then checks whether the stop sits inside liquidation with at least a 1.25× buffer and whether the risk-reward meets the 1.0 gate. No data leaves your device.</p>
+      <span class="eyebrow" data-i18n="hero.eyebrow">Free tool · Runs in your browser</span>
+      <h1>PatternRisk<br><span data-i18n="hero.sub">Perpetual Futures Position Sizing &amp; Liquidation Buffer Calculator</span></h1>
+      <p class="lead" data-i18n="hero.lead">Enter your direction, entry, official stop and a risk budget — a fixed maximum loss or a % of account balance. The calculator sizes an isolated-margin position with fees included, rounds it down to the exchange lot step if you set one, then checks whether the stop sits inside liquidation with at least a 1.25× buffer and whether the risk-reward meets the 1.0 gate. No data leaves your device, except the symbol you choose to look up on Binance public market data.</p>
     </div>
   </div>
 
@@ -116,145 +140,205 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div class="wrap">
       <div class="layout">
         <section class="card" aria-labelledby="in-title">
-          <h2 id="in-title">Trade inputs</h2>
+          <h2 id="in-title" data-i18n="in.title">Trade inputs</h2>
           <div class="preset-row">
-            <span class="lbl">Examples:</span>
-            <button type="button" class="chip" id="exLong">Long example</button>
-            <button type="button" class="chip" id="exShort">Short example</button>
-            <button type="button" class="chip" id="exFail">High-leverage example</button>
+            <span class="lbl" data-i18n="ex.lbl">Examples:</span>
+            <button type="button" class="chip" id="exLong" data-i18n="ex.long">Long example</button>
+            <button type="button" class="chip" id="exShort" data-i18n="ex.short">Short example</button>
+            <button type="button" class="chip" id="exFail" data-i18n="ex.fail">High-leverage example</button>
           </div>
 
-          <div class="field">
-            <span class="lbl">Direction</span>
-            <div class="seg" role="group" aria-label="Direction">
-              <button type="button" class="long" id="dirLong" aria-pressed="true">Long</button>
-              <button type="button" class="short" id="dirShort" aria-pressed="false">Short</button>
+          <div class="bnbox">
+            <label for="bnSymbol" data-i18n="bn.label">Quick Fill from Binance Futures</label>
+            <div class="inline" style="margin-top:6px">
+              <input type="text" id="bnSymbol" placeholder="BTCUSDT" autocomplete="off" autocapitalize="characters" spellcheck="false" list="bnList">
+              <datalist id="bnList"><option value="BTCUSDT"></option><option value="ETHUSDT"></option><option value="SOLUSDT"></option><option value="LINKUSDT"></option><option value="BNBUSDT"></option><option value="XRPUSDT"></option><option value="DOGEUSDT"></option></datalist>
+              <button type="button" class="chip" id="bnFetch" data-i18n="bn.fetch">Fetch</button>
+            </div>
+            <div class="bnstatus" id="bnStatus" aria-live="polite"></div>
+            <div class="preset-row">
+              <span class="lbl" data-i18n="bn.presets">Lot step presets:</span>
+              <button type="button" class="chip" data-step="0.001">BTC 0.001</button>
+              <button type="button" class="chip" data-step="0.001">ETH 0.001</button>
+              <button type="button" class="chip" data-step="0.01">SOL 0.01</button>
+              <button type="button" class="chip" data-step="0.01">LINK 0.01</button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:16px">
+            <span class="lbl" data-i18n="dir.lbl">Direction</span>
+            <div class="seg" role="group" aria-label="Direction" id="dirGroup">
+              <button type="button" class="long" id="dirLong" aria-pressed="true" data-i18n="dir.long">Long</button>
+              <button type="button" class="short" id="dirShort" aria-pressed="false" data-i18n="dir.short">Short</button>
             </div>
           </div>
 
           <div class="fields">
             <div class="field">
-              <label for="entry">Entry Price</label>
+              <label for="entry" data-i18n="f.entry">Entry Price</label>
               <input type="number" id="entry" inputmode="decimal" step="any" min="0" value="100">
             </div>
             <div class="field">
-              <label for="stop">Official Stop-Loss Price</label>
+              <label for="stop" data-i18n="f.stop">Official Stop-Loss Price</label>
               <input type="number" id="stop" inputmode="decimal" step="any" min="0" value="98">
             </div>
             <div class="field full">
-              <label for="tp">Take-Profit Target <small>(optional, for RR)</small></label>
+              <label for="tp"><span data-i18n="f.tp">Take-Profit Target</span> <small data-i18n="f.tpOpt">(optional, for RR)</small></label>
               <input type="number" id="tp" inputmode="decimal" step="any" min="0" value="104">
             </div>
-            <div class="field full">
-              <label for="maxloss">Fixed Max Loss per Trade (USDT)</label>
-              <div class="inline">
+          </div>
+
+          <div class="riskbox">
+            <span class="lbl" data-i18n="risk.lbl">Risk Budget</span>
+            <div class="seg" role="group" aria-label="Risk budget mode" id="riskGroup">
+              <button type="button" class="mode" id="modeFixed" aria-pressed="true" data-i18n="risk.fixed">Fixed Max Loss (USDT)</button>
+              <button type="button" class="mode" id="modePct" aria-pressed="false" data-i18n="risk.pct">% of Account Balance</button>
+            </div>
+            <div id="fixedBox">
+              <div class="field">
+                <label for="maxloss" data-i18n="f.maxloss">Fixed Max Loss per Trade (USDT)</label>
                 <input type="number" id="maxloss" inputmode="decimal" step="any" min="0" value="10">
-                <div class="seg small" role="group" aria-label="Max loss presets">
-                  <button type="button" class="chip" id="ml5" aria-pressed="false">5U</button>
-                  <button type="button" class="chip long" id="ml10" aria-pressed="true">10U</button>
+                <div class="chips" role="group" aria-label="Max loss presets" id="lossChips" style="margin-top:4px">
+                  <button type="button" class="chip" data-loss="5">5</button>
+                  <button type="button" class="chip" data-loss="10">10</button>
+                  <button type="button" class="chip" data-loss="25">25</button>
+                  <button type="button" class="chip" data-loss="50">50</button>
+                  <button type="button" class="chip" data-loss="100">100</button>
+                  <button type="button" class="chip" data-loss="200">200</button>
+                  <button type="button" class="chip" data-loss="500">500</button>
                 </div>
               </div>
             </div>
+            <div id="pctBox" hidden>
+              <div class="fields" style="margin-top:0">
+                <div class="field">
+                  <label for="balance" data-i18n="f.balance">Account Balance (USDT)</label>
+                  <input type="number" id="balance" inputmode="decimal" step="any" min="0" value="2000">
+                </div>
+                <div class="field">
+                  <label for="riskpct" data-i18n="f.riskpct">Risk % of Balance</label>
+                  <input type="number" id="riskpct" inputmode="decimal" step="any" min="0" value="1">
+                  <div class="chips" role="group" aria-label="Risk % presets" id="pctChips" style="margin-top:4px">
+                    <button type="button" class="chip" data-pct="0.5">0.5%</button>
+                    <button type="button" class="chip" data-pct="1">1%</button>
+                    <button type="button" class="chip" data-pct="2">2%</button>
+                  </div>
+                </div>
+              </div>
+              <div class="derived" id="pctDerived"></div>
+            </div>
+          </div>
+
+          <div class="fields">
             <div class="field">
-              <label for="fee">Estimated Round-Trip Fee %</label>
+              <label for="fee" data-i18n="f.fee">Estimated Round-Trip Fee %</label>
               <input type="number" id="fee" inputmode="decimal" step="any" min="0" value="0.15">
             </div>
             <div class="field">
-              <label for="lev">Leverage (x)</label>
+              <label for="lev" data-i18n="f.lev">Leverage (x)</label>
               <input type="number" id="lev" inputmode="decimal" step="any" min="1" value="10">
             </div>
             <div class="field">
-              <label for="mmr">Maintenance Margin Rate %</label>
+              <label for="mmr" data-i18n="f.mmr">Maintenance Margin Rate %</label>
               <input type="number" id="mmr" inputmode="decimal" step="any" min="0" value="0.4">
+            </div>
+            <div class="field">
+              <label for="lot"><span data-i18n="f.lot">Lot Step Size</span> <small data-i18n="f.lotOpt">(optional)</small></label>
+              <input type="number" id="lot" inputmode="decimal" step="any" min="0" placeholder="e.g. 0.001" data-i18n-ph="f.lotPh">
             </div>
           </div>
           <div class="err" id="err" role="alert"></div>
-          <p class="muted small" style="margin:16px 0 0">Max loss is the worst-case loss if the stop fills, fees included. Quantity is not rounded to an exchange lot step.</p>
+          <p class="muted small" style="margin:16px 0 0" data-i18n="in.note">Max loss is the worst-case loss if the stop fills, fees included. Leave Lot Step Size empty for the exact quantity; if set, quantity is rounded down to the step so the real loss never exceeds the budget.</p>
         </section>
 
         <section class="card" aria-labelledby="out-title" aria-live="polite">
-          <h2 id="out-title">Results</h2>
+          <h2 id="out-title" data-i18n="out.title">Results</h2>
           <div class="kpis">
             <div class="kpi">
-              <span class="k">Position Size (Base Asset)</span>
+              <span class="k" data-i18n="k.qty">Position Size (Base Asset)</span>
               <span class="v" id="oQty">—</span>
-              <span class="s" id="oQtySub">Contracts = base quantity for 1:1 USDT-margined contracts</span>
+              <span class="s" id="oQtySub"></span>
             </div>
             <div class="kpi">
-              <span class="k">Notional Value (USDT)</span>
+              <span class="k" data-i18n="k.notional">Notional Value (USDT)</span>
               <span class="v" id="oNotional">—</span>
               <span class="s" id="oStopDist"></span>
             </div>
             <div class="kpi">
-              <span class="k">Required Isolated Margin (USDT)</span>
+              <span class="k" data-i18n="k.margin">Required Isolated Margin (USDT)</span>
               <span class="v" id="oMargin">—</span>
               <span class="s" id="oMarginSub"></span>
             </div>
             <div class="kpi">
-              <span class="k">Estimated Loss at Stop, fees incl. (USDT)</span>
+              <span class="k" data-i18n="k.loss">Estimated Loss at Stop, fees incl. (USDT)</span>
               <span class="v" id="oLoss">—</span>
               <span class="s" id="oFees"></span>
             </div>
             <div class="kpi wide">
-              <span class="k">Estimated Liquidation Price</span>
+              <span class="k" data-i18n="k.liq">Estimated Liquidation Price</span>
               <span class="v" id="oLiq">—</span>
               <span class="s" id="oLiqSub"></span>
-              <div><span class="k" style="margin-top:8px">Stop-to-Liquidation Buffer Multiple</span><span class="v" id="oBuf">—</span></div>
+              <div><span class="k" style="margin-top:8px" data-i18n="k.buf">Stop-to-Liquidation Buffer Multiple</span><span class="v" id="oBuf">—</span></div>
               <span class="badge na" id="oBufBadge">—</span>
               <span class="s" id="oBufHint"></span>
             </div>
             <div class="kpi wide">
-              <span class="k">Effective Risk-Reward Ratio (RR)</span>
+              <span class="k" data-i18n="k.rr">Effective Risk-Reward Ratio (RR)</span>
               <span class="v" id="oRR">—</span>
               <span class="s" id="oRRSub"></span>
               <div><span class="badge na" id="oRRBadge">—</span></div>
             </div>
           </div>
+          <div class="warnbox" id="warnBox"></div>
 
           <div class="sub-block">
-            <h3>40/60 Pullback Split Suggestion</h3>
+            <h3 data-i18n="sp.title">40/60 Pullback Split Suggestion</h3>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Leg</th><th>Share</th><th>Quantity</th><th>Notional (USDT)</th><th>Max loss share (USDT)</th></tr></thead>
+                <thead><tr><th data-i18n="sp.leg">Leg</th><th data-i18n="th.share">Share</th><th data-i18n="th.qty">Quantity</th><th data-i18n="th.notional">Notional (USDT)</th><th data-i18n="th.lossShare">Max loss share (USDT)</th></tr></thead>
                 <tbody>
-                  <tr><td>1st pullback limit</td><td>40%</td><td id="s40q">—</td><td id="s40n">—</td><td id="s40l">—</td></tr>
-                  <tr><td>Deeper pullback limit</td><td>60%</td><td id="s60q">—</td><td id="s60n">—</td><td id="s60l">—</td></tr>
+                  <tr><td data-i18n="sp.l1">1st pullback limit</td><td>40%</td><td id="s40q">—</td><td id="s40n">—</td><td id="s40l">—</td></tr>
+                  <tr><td data-i18n="sp.l2">Deeper pullback limit</td><td>60%</td><td id="s60q">—</td><td id="s60n">—</td><td id="s60l">—</td></tr>
                 </tbody>
               </table>
             </div>
-            <p class="muted small" style="margin:8px 0 0">Quantities are split at the same entry and the same official stop, so the combined worst-case loss stays within the max loss.</p>
+            <p class="muted small" style="margin:8px 0 0" id="spNote"></p>
           </div>
 
           <div class="sub-block">
-            <h3>50% / 30% / 20% Staged Take-Profit Breakdown</h3>
+            <h3 data-i18n="tp.title">50% / 30% / 20% Staged Take-Profit Breakdown</h3>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Stage</th><th>Share</th><th>Quantity</th><th>Reference</th></tr></thead>
+                <thead><tr><th data-i18n="tp.stage">Stage</th><th data-i18n="th.share">Share</th><th data-i18n="th.qty">Quantity</th><th data-i18n="th.ref">Reference</th></tr></thead>
                 <tbody>
-                  <tr><td>TP1</td><td>50%</td><td id="t50">—</td><td class="muted">Then move stop to fee-inclusive breakeven</td></tr>
+                  <tr><td>TP1</td><td>50%</td><td id="t50">—</td><td class="muted" data-i18n="tp.r1">Then move stop to fee-inclusive breakeven</td></tr>
                   <tr><td>TP2</td><td>30%</td><td id="t30">—</td><td id="t30ref" class="muted">Then lock stop at TP1 area</td></tr>
-                  <tr><td>Runner</td><td>20%</td><td id="t20">—</td><td class="muted">Structure trailing stop</td></tr>
+                  <tr><td data-i18n="tp.runner">Runner</td><td>20%</td><td id="t20">—</td><td class="muted" data-i18n="tp.r3">Structure trailing stop</td></tr>
                 </tbody>
               </table>
             </div>
+            <p class="muted small" style="margin:8px 0 0" id="tpNote"></p>
           </div>
         </section>
       </div>
 
       <details>
-        <summary>Formulas &amp; assumptions</summary>
+        <summary data-i18n="fm.title">Formulas &amp; assumptions</summary>
         <ul>
-          <li>Position size: <code>qty = max loss ÷ (|entry − stop| + fee rate × entry + fee rate × stop)</code>, where fee rate = round-trip fee % ÷ 2 ÷ 100. The max loss therefore includes the estimated entry and stop-exit fees.</li>
-          <li>Notional = <code>qty × entry</code>. Isolated margin = <code>notional ÷ leverage</code>.</li>
-          <li>Estimated liquidation (isolated, lowest maintenance tier, maintenance amount ≈ 0): long <code>entry × (1 − 1/L) ÷ (1 − MMR)</code>; short <code>entry × (1 + 1/L) ÷ (1 + MMR)</code>.</li>
-          <li>Buffer multiple = <code>|entry − liquidation| ÷ |entry − stop|</code>. PASS requires ≥ 1.25× and the liquidation price beyond the stop.</li>
-          <li>Price RR = <code>|target − entry| ÷ |entry − stop|</code>. Effective RR = <code>net profit at target ÷ loss at stop</code>, both after estimated round-trip fees. The ≥ 1.0 gate is checked on the effective RR.</li>
-          <li>If the buffer fails, the hint shows the highest leverage whose buffer is still ≥ 1.25×.</li>
-          <li>Estimates only. Exchange tiered maintenance rates, funding, slippage and contract-specific rules can change the real liquidation price; always compare with the exchange order preview.</li>
+          <li data-i18n-html="fm.1">Position size: <code>qty = max loss ÷ (|entry − stop| + fee rate × entry + fee rate × stop)</code>, where fee rate = round-trip fee % ÷ 2 ÷ 100. The max loss therefore includes the estimated entry and stop-exit fees.</li>
+          <li data-i18n-html="fm.2">Risk budget: in Fixed Max Loss mode the budget is the amount you enter; in % of Account Balance mode <code>max loss = account balance × risk % ÷ 100</code>.</li>
+          <li data-i18n-html="fm.3">Lot step: if a lot step is set, <code>qty = floor(qty ÷ step) × step</code> (rounded down). Notional, margin and the loss at stop are recomputed from the rounded quantity, so the real loss is always ≤ the budget. Each 40/60 leg and each 50/30 take-profit stage is also rounded down to the step; the 60% leg and the 20% runner take the remainder, which stays a multiple of the step.</li>
+          <li data-i18n-html="fm.4">Notional = <code>qty × entry</code>. Isolated margin = <code>notional ÷ leverage</code>.</li>
+          <li data-i18n-html="fm.5">Estimated liquidation (isolated, lowest maintenance tier, maintenance amount ≈ 0): long <code>entry × (1 − 1/L) ÷ (1 − MMR)</code>; short <code>entry × (1 + 1/L) ÷ (1 + MMR)</code>.</li>
+          <li data-i18n-html="fm.6">Buffer multiple = <code>|entry − liquidation| ÷ |entry − stop|</code>. PASS requires ≥ 1.25× and the liquidation price beyond the stop.</li>
+          <li data-i18n-html="fm.7">Price RR = <code>|target − entry| ÷ |entry − stop|</code>. Effective RR = <code>net profit at target ÷ loss at stop</code>, both after estimated round-trip fees. The ≥ 1.0 gate is checked on the effective RR.</li>
+          <li data-i18n="fm.8">If the buffer fails, the hint shows the highest leverage whose buffer is still ≥ 1.25×.</li>
+          <li data-i18n="fm.9">Quick Fill reads the public Binance USDⓈ-M futures price and LOT_SIZE step size for the symbol you type. Lot step presets are Binance step sizes as of 2026-12-24 and can change; always confirm on the exchange.</li>
+          <li data-i18n="fm.10">Estimates only. Exchange tiered maintenance rates, funding, slippage and contract-specific rules can change the real liquidation price; always compare with the exchange order preview.</li>
         </ul>
       </details>
 
-      <p class="note">PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss. This calculator only estimates; it does not place orders.</p>
+      <p class="note" data-i18n="note.disclaimer">PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss. This calculator only estimates; it does not place orders.</p>
     </div>
   </div>
 </main>
@@ -262,17 +346,191 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <footer>
   <div class="wrap">
     <span>© 2026 PatternRisk · <a href="/">patternrisk.xyz</a></span>
-    <span>Research &amp; risk-management software · Not investment advice</span>
+    <span data-i18n="ft.note">Research &amp; risk-management software · Not investment advice</span>
   </div>
 </footer>
-
 <script>
 (function () {
   "use strict";
   var BUF_MIN = 1.25, RR_MIN = 1.0;
+  var LANG_KEY = "patternrisk_lang";
+  var BN = "https://fapi.binance.com";
   var dir = "long";
+  var riskMode = "fixed";
+  var lang = "en";
+  var bnInfo = null; // {symbol, step, minQty, minNotional, price}
+  var bnState = null; // {key, args, cls}
   var $ = function (id) { return document.getElementById(id); };
-  var ids = ["entry", "stop", "tp", "maxloss", "fee", "lev", "mmr"];
+  var ids = ["entry", "stop", "tp", "maxloss", "balance", "riskpct", "fee", "lev", "mmr", "lot"];
+
+  var T = {
+    en: {
+      title: "PatternRisk — Perpetual Futures Position Sizing & Liquidation Buffer Calculator",
+      "nav.arch": "Architecture", "nav.risk": "Risk Discipline", "nav.review": "Review Hub", "nav.calc": "Calculator", "nav.contact": "Contact",
+      "hero.eyebrow": "Free tool · Runs in your browser",
+      "hero.sub": "Perpetual Futures Position Sizing & Liquidation Buffer Calculator",
+      "hero.lead": "Enter your direction, entry, official stop and a risk budget — a fixed maximum loss or a % of account balance. The calculator sizes an isolated-margin position with fees included, rounds it down to the exchange lot step if you set one, then checks whether the stop sits inside liquidation with at least a 1.25× buffer and whether the risk-reward meets the 1.0 gate. No data leaves your device, except the symbol you choose to look up on Binance public market data.",
+      "in.title": "Trade inputs", "ex.lbl": "Examples:", "ex.long": "Long example", "ex.short": "Short example", "ex.fail": "High-leverage example",
+      "bn.label": "Quick Fill from Binance Futures", "bn.fetch": "Fetch", "bn.loading": "Fetching…", "bn.presets": "Lot step presets:",
+      "bn.ok": "Filled {sym}: last price {price}, lot step {step} (min qty {minQty}). Set your stop and target relative to the entry.",
+      "bn.notFound": "Symbol {sym} was not found on Binance USDⓈ-M futures. Check the spelling (e.g. BTCUSDT), or enter the lot step manually / use a preset.",
+      "bn.fail": "Could not reach Binance public market data (network, region or browser restriction). Enter the entry price and lot step manually, or use a lot step preset.",
+      "bn.empty": "Enter a Binance futures symbol, e.g. BTCUSDT.",
+      "dir.lbl": "Direction", "dir.long": "Long", "dir.short": "Short",
+      "f.entry": "Entry Price", "f.stop": "Official Stop-Loss Price", "f.tp": "Take-Profit Target", "f.tpOpt": "(optional, for RR)",
+      "risk.lbl": "Risk Budget", "risk.fixed": "Fixed Max Loss (USDT)", "risk.pct": "% of Account Balance",
+      "f.maxloss": "Fixed Max Loss per Trade (USDT)", "f.balance": "Account Balance (USDT)", "f.riskpct": "Risk % of Balance",
+      "pct.derived": "= Max loss {v} USDT ({b} × {p}%)",
+      "f.fee": "Estimated Round-Trip Fee %", "f.lev": "Leverage (x)", "f.mmr": "Maintenance Margin Rate %",
+      "f.lot": "Lot Step Size", "f.lotOpt": "(optional)", "f.lotPh": "e.g. 0.001",
+      "in.note": "Max loss is the worst-case loss if the stop fills, fees included. Leave Lot Step Size empty for the exact quantity; if set, quantity is rounded down to the step so the real loss never exceeds the budget.",
+      "out.title": "Results",
+      "k.qty": "Position Size (Base Asset)", "k.notional": "Notional Value (USDT)", "k.margin": "Required Isolated Margin (USDT)",
+      "k.loss": "Estimated Loss at Stop, fees incl. (USDT)", "k.liq": "Estimated Liquidation Price", "k.buf": "Stop-to-Liquidation Buffer Multiple", "k.rr": "Effective Risk-Reward Ratio (RR)",
+      "qty.exact": "Contracts = base quantity for 1:1 USDT-margined contracts",
+      "qty.rounded": "Rounded down to lot step {step} · exact size {raw}",
+      "stopDist": "Stop distance {v}%", "budget": "Budget {v} USDT ({src})", "src.fixed": "fixed", "src.pct": "{b} × {p}%",
+      "marginSub": "At {v}x isolated", "fees": "Of which fees ≈ {v} USDT",
+      "liqSub": "Distance from entry {v}% · {dir} isolated",
+      "buf.pass": "PASS ≥ 1.25×", "buf.fail": "FAIL < 1.25×", "buf.passHint": "Liquidation is beyond the stop with enough buffer.",
+      "buf.low": "Buffer is below 1.25×.", "buf.before": "Liquidation is reached before the stop.",
+      "buf.lower": " Lower leverage to {v}x or below to pass.", "buf.none": " Even 1x does not pass with these inputs.",
+      "rr.none": "Enter a take-profit target to compute RR.", "rr.na": "RR gate ≥ 1.0: not checked",
+      "rr.sub": "Effective (fees incl.) · price RR {p} · target {t}", "rr.pass": "PASS ≥ 1.0", "rr.fail": "FAIL < 1.0",
+      "warn.minQty": "Rounded quantity {q} is below the Binance minimum quantity {m} for {sym}; the exchange would reject this order.",
+      "warn.minNotional": "Notional {n} USDT is below the Binance minimum notional {m} USDT for {sym}; the exchange would reject this order.",
+      "sp.title": "40/60 Pullback Split Suggestion", "sp.leg": "Leg", "th.share": "Share", "th.qty": "Quantity", "th.notional": "Notional (USDT)", "th.lossShare": "Max loss share (USDT)",
+      "sp.l1": "1st pullback limit", "sp.l2": "Deeper pullback limit",
+      "sp.note": "Quantities are split at the same entry and the same official stop, so the combined worst-case loss stays within the max loss.",
+      "sp.noteStep": "Each leg is rounded down to lot step {step}; the 60% leg takes the remainder. Loss shares are the worst-case loss of each leg, fees included.",
+      "tp.title": "50% / 30% / 20% Staged Take-Profit Breakdown", "tp.stage": "Stage", "th.ref": "Reference", "tp.runner": "Runner",
+      "tp.r1": "Then move stop to fee-inclusive breakeven", "tp.r2": "Then lock stop at TP1 area", "tp.r2tp": "Target reference {t}; then lock stop at TP1 area", "tp.r3": "Structure trailing stop",
+      "tp.noteStep": "TP1 and TP2 quantities are rounded down to lot step {step}; the runner takes the remainder. Stages sum to the position size.",
+      "fm.title": "Formulas & assumptions",
+      "fm.1": "Position size: <code>qty = max loss ÷ (|entry − stop| + fee rate × entry + fee rate × stop)</code>, where fee rate = round-trip fee % ÷ 2 ÷ 100. The max loss therefore includes the estimated entry and stop-exit fees.",
+      "fm.2": "Risk budget: in Fixed Max Loss mode the budget is the amount you enter; in % of Account Balance mode <code>max loss = account balance × risk % ÷ 100</code>.",
+      "fm.3": "Lot step: if a lot step is set, <code>qty = floor(qty ÷ step) × step</code> (rounded down). Notional, margin and the loss at stop are recomputed from the rounded quantity, so the real loss is always ≤ the budget. Each 40/60 leg and each 50/30 take-profit stage is also rounded down to the step; the 60% leg and the 20% runner take the remainder, which stays a multiple of the step.",
+      "fm.4": "Notional = <code>qty × entry</code>. Isolated margin = <code>notional ÷ leverage</code>.",
+      "fm.5": "Estimated liquidation (isolated, lowest maintenance tier, maintenance amount ≈ 0): long <code>entry × (1 − 1/L) ÷ (1 − MMR)</code>; short <code>entry × (1 + 1/L) ÷ (1 + MMR)</code>.",
+      "fm.6": "Buffer multiple = <code>|entry − liquidation| ÷ |entry − stop|</code>. PASS requires ≥ 1.25× and the liquidation price beyond the stop.",
+      "fm.7": "Price RR = <code>|target − entry| ÷ |entry − stop|</code>. Effective RR = <code>net profit at target ÷ loss at stop</code>, both after estimated round-trip fees. The ≥ 1.0 gate is checked on the effective RR.",
+      "fm.8": "If the buffer fails, the hint shows the highest leverage whose buffer is still ≥ 1.25×.",
+      "fm.9": "Quick Fill reads the public Binance USDⓈ-M futures price and LOT_SIZE step size for the symbol you type. Lot step presets are Binance step sizes as of 2026-12-24 and can change; always confirm on the exchange.",
+      "fm.10": "Estimates only. Exchange tiered maintenance rates, funding, slippage and contract-specific rules can change the real liquidation price; always compare with the exchange order preview.",
+      "note.disclaimer": "PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss. This calculator only estimates; it does not place orders.",
+      "ft.note": "Research & risk-management software · Not investment advice",
+      "err.missing": "Please fill in entry, stop, risk budget, fee, leverage and maintenance margin rate.",
+      "err.numbers": "Inputs must be numbers.",
+      "err.price": "Entry and stop prices must be greater than 0.",
+      "err.maxloss": "Max loss must be greater than 0.",
+      "err.balance": "Account balance must be greater than 0.",
+      "err.riskpct": "Risk % must be greater than 0 and at most 100.",
+      "err.fee": "Fee cannot be negative.",
+      "err.lev": "Leverage must be at least 1x.",
+      "err.mmr": "Maintenance margin rate must be between 0% and 100%.",
+      "err.longStop": "For a long, the stop-loss must be below the entry price.",
+      "err.shortStop": "For a short, the stop-loss must be above the entry price.",
+      "err.tpPos": "Take-profit target must be greater than 0.",
+      "err.longTp": "For a long, the take-profit target must be above the entry price.",
+      "err.shortTp": "For a short, the take-profit target must be below the entry price.",
+      "err.lot": "Lot step size must be greater than 0, or left empty.",
+      "err.lotZero": "The risk budget is too small for one lot step of {step}: the rounded quantity is 0. Increase the budget or use a smaller step."
+    },
+    zh: {
+      title: "PatternRisk — 永续合约仓位计算与强平缓冲计算器",
+      "nav.arch": "核心架构", "nav.risk": "风控纪律", "nav.review": "复盘中心", "nav.calc": "计算器", "nav.contact": "联系我们",
+      "hero.eyebrow": "免费工具 · 在浏览器本地运行",
+      "hero.sub": "永续合约仓位计算与强平缓冲计算器",
+      "hero.lead": "输入方向、入场价、官方止损和风险预算（固定最大亏损，或按本金百分比）。计算器按含手续费口径计算逐仓仓位；如设置了最小下单步长，会向下取整到该步长，然后检查止损是否位于强平价内侧并保留至少 1.25× 缓冲，以及盈亏比是否满足 1.0 门槛。除你主动查询的币安公开行情币种外，任何数据都不会离开你的设备。",
+      "in.title": "交易参数", "ex.lbl": "示例：", "ex.long": "做多示例", "ex.short": "做空示例", "ex.fail": "高杠杆示例",
+      "bn.label": "币安合约快捷带入", "bn.fetch": "获取", "bn.loading": "获取中…", "bn.presets": "最小下单步长预设：",
+      "bn.ok": "已带入 {sym}：最新价 {price}，最小下单步长 {step}（最小数量 {minQty}）。请按入场价设置止损和止盈。",
+      "bn.notFound": "币安 U 本位合约中未找到 {sym}。请检查拼写（如 BTCUSDT），或手动输入最小下单步长 / 使用预设。",
+      "bn.fail": "无法访问币安公开行情（网络、地区或浏览器限制）。请手动输入入场价和最小下单步长，或使用步长预设。",
+      "bn.empty": "请输入币安合约币种，例如 BTCUSDT。",
+      "dir.lbl": "方向", "dir.long": "做多", "dir.short": "做空",
+      "f.entry": "入场价", "f.stop": "官方止损价", "f.tp": "止盈目标", "f.tpOpt": "（可选，用于计算盈亏比）",
+      "risk.lbl": "风险预算", "risk.fixed": "固定最大亏损（USDT）", "risk.pct": "按本金百分比",
+      "f.maxloss": "单笔固定最大亏损（USDT）", "f.balance": "账户本金（USDT）", "f.riskpct": "风险占本金 %",
+      "pct.derived": "= 最大亏损 {v} USDT（{b} × {p}%）",
+      "f.fee": "预估开平仓合计手续费 %", "f.lev": "杠杆（倍）", "f.mmr": "维持保证金率 %",
+      "f.lot": "最小下单步长", "f.lotOpt": "（可选）", "f.lotPh": "例如 0.001",
+      "in.note": "最大亏损指止损成交时的最坏亏损，含手续费。最小下单步长留空表示按精确数量计算；填写后数量向下取整到该步长，确保实际亏损不超过预算。",
+      "out.title": "计算结果",
+      "k.qty": "仓位数量（基础币）", "k.notional": "名义价值（USDT）", "k.margin": "所需逐仓保证金（USDT）",
+      "k.loss": "止损时预估亏损，含手续费（USDT）", "k.liq": "预估强平价", "k.buf": "止损到强平价缓冲倍数", "k.rr": "有效盈亏比（RR）",
+      "qty.exact": "对 1:1 的 U 本位合约，张数 = 基础币数量",
+      "qty.rounded": "已向下取整到步长 {step} · 精确数量 {raw}",
+      "stopDist": "止损距离 {v}%", "budget": "预算 {v} USDT（{src}）", "src.fixed": "固定", "src.pct": "{b} × {p}%",
+      "marginSub": "按 {v} 倍逐仓", "fees": "其中手续费 ≈ {v} USDT",
+      "liqSub": "距入场价 {v}% · {dir}逐仓",
+      "buf.pass": "通过 ≥ 1.25×", "buf.fail": "未通过 < 1.25×", "buf.passHint": "强平价位于止损之外，缓冲充足。",
+      "buf.low": "缓冲低于 1.25×。", "buf.before": "强平会先于止损发生。",
+      "buf.lower": " 将杠杆降至 {v} 倍或以下即可通过。", "buf.none": " 在当前参数下即使 1 倍也无法通过。",
+      "rr.none": "输入止盈目标后计算盈亏比。", "rr.na": "盈亏比门槛 ≥ 1.0：未检查",
+      "rr.sub": "有效盈亏比（含手续费）· 价格盈亏比 {p} · 目标 {t}", "rr.pass": "通过 ≥ 1.0", "rr.fail": "未通过 < 1.0",
+      "warn.minQty": "取整后数量 {q} 低于币安 {sym} 的最小下单数量 {m}，交易所会拒绝该订单。",
+      "warn.minNotional": "名义价值 {n} USDT 低于币安 {sym} 的最小名义价值 {m} USDT，交易所会拒绝该订单。",
+      "sp.title": "40/60 回踩拆单建议", "sp.leg": "分单", "th.share": "比例", "th.qty": "数量", "th.notional": "名义价值（USDT）", "th.lossShare": "最大亏损分摊（USDT）",
+      "sp.l1": "第一笔回踩限价单", "sp.l2": "更深回踩限价单",
+      "sp.note": "两笔分单使用同一入场价和同一官方止损，合并后的最坏亏损不超过最大亏损。",
+      "sp.noteStep": "每笔分单向下取整到步长 {step}，60% 一笔取剩余数量。亏损分摊为各笔的最坏亏损，含手续费。",
+      "tp.title": "50% / 30% / 20% 分批止盈拆分", "tp.stage": "阶段", "th.ref": "参考", "tp.runner": "底仓",
+      "tp.r1": "随后将止损移至含手续费保本价", "tp.r2": "随后将止损锁定在 TP1 附近", "tp.r2tp": "目标参考 {t}；随后将止损锁定在 TP1 附近", "tp.r3": "结构移动止损",
+      "tp.noteStep": "TP1 与 TP2 数量向下取整到步长 {step}，底仓取剩余数量。各阶段之和等于仓位数量。",
+      "fm.title": "公式与假设",
+      "fm.1": "仓位数量：<code>数量 = 最大亏损 ÷ (|入场价 − 止损价| + 单边费率 × 入场价 + 单边费率 × 止损价)</code>，其中单边费率 = 开平仓合计手续费 % ÷ 2 ÷ 100。因此最大亏损已包含预估的开仓与止损平仓手续费。",
+      "fm.2": "风险预算：固定最大亏损模式下，预算为你输入的金额；按本金百分比模式下，<code>最大亏损 = 账户本金 × 风险 % ÷ 100</code>。",
+      "fm.3": "最小下单步长：设置步长后，<code>数量 = floor(数量 ÷ 步长) × 步长</code>（向下取整）。名义价值、保证金和止损亏损均按取整后的数量重新计算，因此实际亏损始终 ≤ 预算。40/60 每笔分单和 50/30 每段止盈同样向下取整到步长；60% 分单与 20% 底仓取剩余数量，仍为步长的整数倍。",
+      "fm.4": "名义价值 = <code>数量 × 入场价</code>。逐仓保证金 = <code>名义价值 ÷ 杠杆</code>。",
+      "fm.5": "预估强平价（逐仓、最低维持保证金档位、维持保证金速算额 ≈ 0）：做多 <code>入场价 × (1 − 1/L) ÷ (1 − MMR)</code>；做空 <code>入场价 × (1 + 1/L) ÷ (1 + MMR)</code>。",
+      "fm.6": "缓冲倍数 = <code>|入场价 − 强平价| ÷ |入场价 − 止损价|</code>。通过要求 ≥ 1.25×，且强平价位于止损之外。",
+      "fm.7": "价格盈亏比 = <code>|目标价 − 入场价| ÷ |入场价 − 止损价|</code>。有效盈亏比 = <code>目标价净盈利 ÷ 止损亏损</code>，两者均扣除预估开平仓手续费。≥ 1.0 门槛按有效盈亏比检查。",
+      "fm.8": "若缓冲未通过，提示中会给出缓冲仍 ≥ 1.25× 的最高杠杆。",
+      "fm.9": "快捷带入会读取你输入币种在币安 U 本位合约的公开价格与 LOT_SIZE 最小下单步长。步长预设为 2026-12-24 的币安步长，可能调整，请以交易所为准。",
+      "fm.10": "仅为估算。交易所的分档维持保证金率、资金费、滑点和合约细则都可能改变实际强平价，请务必与交易所下单预览核对。",
+      "note.disclaimer": "PatternRisk 是研究与风险管理软件。本站任何内容均不构成投资建议或交易邀约。使用杠杆交易永续合约存在重大亏损风险。本计算器仅做估算，不会下单。",
+      "ft.note": "研究与风险管理软件 · 非投资建议",
+      "err.missing": "请填写入场价、止损价、风险预算、手续费、杠杆和维持保证金率。",
+      "err.numbers": "输入必须是数字。",
+      "err.price": "入场价和止损价必须大于 0。",
+      "err.maxloss": "最大亏损必须大于 0。",
+      "err.balance": "账户本金必须大于 0。",
+      "err.riskpct": "风险 % 必须大于 0 且不超过 100。",
+      "err.fee": "手续费不能为负数。",
+      "err.lev": "杠杆必须至少为 1 倍。",
+      "err.mmr": "维持保证金率必须在 0% 到 100% 之间。",
+      "err.longStop": "做多时，止损价必须低于入场价。",
+      "err.shortStop": "做空时，止损价必须高于入场价。",
+      "err.tpPos": "止盈目标必须大于 0。",
+      "err.longTp": "做多时，止盈目标必须高于入场价。",
+      "err.shortTp": "做空时，止盈目标必须低于入场价。",
+      "err.lot": "最小下单步长必须大于 0，或留空。",
+      "err.lotZero": "风险预算不足以购买一个最小步长 {step}：取整后数量为 0。请提高预算或使用更小的步长。"
+    }
+  };
+
+  function t(key, args) {
+    var s = (T[lang] && T[lang][key] != null) ? T[lang][key] : (T.en[key] != null ? T.en[key] : key);
+    if (args) Object.keys(args).forEach(function (k) { s = s.split("{" + k + "}").join(args[k]); });
+    return s;
+  }
+  function readLang() { try { return localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en"; } catch (e) { return "en"; } }
+  function saveLang(l) { try { localStorage.setItem(LANG_KEY, l); } catch (e) {} }
+
+  function applyLang(l) {
+    lang = l === "zh" ? "zh" : "en";
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = t("title");
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (el) { el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+    $("dirGroup").setAttribute("aria-label", t("dir.lbl"));
+    $("riskGroup").setAttribute("aria-label", t("risk.lbl"));
+    document.querySelectorAll(".langsw button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false"); });
+    renderBn();
+    calc();
+  }
 
   function num(id) {
     var v = $(id).value.trim();
@@ -289,46 +547,82 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     var a = Math.abs(n), d = a >= 1000 ? 2 : a >= 1 ? 4 : a >= 0.01 ? 6 : 8;
     return fmt(n, d);
   }
+  function decimalsOf(stepStr) {
+    var s = String(stepStr).trim().toLowerCase();
+    var m = /^(\d*\.?\d*)e-(\d+)$/.exec(s);
+    if (m) return (m[1].split(".")[1] || "").length + Number(m[2]);
+    var i = s.indexOf(".");
+    if (i < 0) return 0;
+    return s.slice(i + 1).replace(/0+$/, "").length;
+  }
+  var lotDec = null;
   function fmtQty(n) {
     if (!isFinite(n)) return "—";
+    if (lotDec !== null) return fmt(n, lotDec);
     var a = Math.abs(n), d = a >= 1000 ? 2 : 4;
     return fmt(n, d);
   }
-  function setBadge(el, state, text) {
-    el.className = "badge " + state;
-    el.textContent = text;
+  // Floor qty to a multiple of step using integer arithmetic to avoid float dust.
+  function floorStep(qty, step, dec) {
+    var f = Math.pow(10, dec);
+    var sUnits = Math.round(step * f);
+    if (!(sUnits > 0)) return qty;
+    var qUnits = Math.floor(qty * f + 1e-7);
+    var n = Math.floor(qUnits / sUnits + 1e-9);
+    return Number(((n * sUnits) / f).toFixed(dec));
   }
-  function setDir(d) {
-    dir = d;
-    $("dirLong").setAttribute("aria-pressed", d === "long" ? "true" : "false");
-    $("dirShort").setAttribute("aria-pressed", d === "short" ? "true" : "false");
+  function roundDec(x, dec) { return Number(x.toFixed(dec)); }
+
+  function setBadge(el, state, text) { el.className = "badge " + state; el.textContent = text; }
+  function setDir(d) { dir = d; syncDir(); calc(); }
+  function syncDir() {
+    $("dirLong").setAttribute("aria-pressed", dir === "long" ? "true" : "false");
+    $("dirShort").setAttribute("aria-pressed", dir === "short" ? "true" : "false");
+  }
+  function setMode(m) {
+    riskMode = m === "pct" ? "pct" : "fixed";
+    $("modeFixed").setAttribute("aria-pressed", riskMode === "fixed" ? "true" : "false");
+    $("modePct").setAttribute("aria-pressed", riskMode === "pct" ? "true" : "false");
+    $("fixedBox").hidden = riskMode !== "fixed";
+    $("pctBox").hidden = riskMode !== "pct";
     calc();
   }
-  function syncLossChips() {
+  function syncChips() {
     var m = num("maxloss");
-    $("ml5").setAttribute("aria-pressed", m === 5 ? "true" : "false");
-    $("ml10").setAttribute("aria-pressed", m === 10 ? "true" : "false");
-    $("ml5").className = "chip" + (m === 5 ? " long" : "");
-    $("ml10").className = "chip" + (m === 10 ? " long" : "");
+    document.querySelectorAll("#lossChips .chip").forEach(function (b) {
+      var on = riskMode === "fixed" && m === Number(b.getAttribute("data-loss"));
+      b.className = "chip" + (on ? " on" : ""); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var p = num("riskpct");
+    document.querySelectorAll("#pctChips .chip").forEach(function (b) {
+      var on = p === Number(b.getAttribute("data-pct"));
+      b.className = "chip" + (on ? " on" : ""); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var lot = $("lot").value.trim();
+    document.querySelectorAll("[data-step]").forEach(function (b) {
+      var on = lot !== "" && Number(lot) === Number(b.getAttribute("data-step")) && b.textContent.split(" ")[0] === (bnInfo ? bnInfo.base : b.textContent.split(" ")[0]) ;
+      b.className = "chip" + (lot !== "" && Number(lot) === Number(b.getAttribute("data-step")) ? " on" : "");
+    });
   }
   function clearOut() {
     ["oQty", "oNotional", "oMargin", "oLoss", "oLiq", "oBuf", "oRR", "s40q", "s40n", "s40l", "s60q", "s60n", "s60l", "t50", "t30", "t20"].forEach(function (id) { $(id).textContent = "—"; });
-    ["oStopDist", "oMarginSub", "oFees", "oLiqSub", "oBufHint", "oRRSub"].forEach(function (id) { $(id).textContent = ""; });
+    ["oQtySub", "oStopDist", "oMarginSub", "oFees", "oLiqSub", "oBufHint", "oRRSub", "spNote", "tpNote"].forEach(function (id) { $(id).textContent = ""; });
     setBadge($("oBufBadge"), "na", "—");
     setBadge($("oRRBadge"), "na", "—");
-    $("t30ref").textContent = "Then lock stop at TP1 area";
+    $("t30ref").textContent = t("tp.r2");
+    $("warnBox").className = "warnbox";
+    $("warnBox").textContent = "";
   }
-  function fail(msg) {
+  function fail(key, args) {
     clearOut();
     var e = $("err");
-    e.textContent = msg;
+    e.textContent = t(key, args);
     e.className = "err show";
   }
 
   function liqPrice(d, entry, lev, mmr) {
     return d === "long" ? entry * (1 - 1 / lev) / (1 - mmr) : entry * (1 + 1 / lev) / (1 + mmr);
   }
-  // Highest leverage (searching downward in 0.1x steps from the current leverage) with buffer >= 1.25.
   function maxLevForBuffer(d, entry, stop, lev, mmr) {
     var sd = Math.abs(entry - stop);
     for (var L = Math.floor(lev * 10) / 10; L >= 1; L = Math.round((L - 0.1) * 10) / 10) {
@@ -339,44 +633,90 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     return null;
   }
 
-  function calc() {
-    syncLossChips();
-    var entry = num("entry"), stop = num("stop"), tp = num("tp"), maxloss = num("maxloss"),
-        feePct = num("fee"), lev = num("lev"), mmrPct = num("mmr");
-    var vals = [entry, stop, maxloss, feePct, lev, mmrPct];
-    if (vals.some(function (v) { return v === null; })) return fail("Please fill in entry, stop, max loss, fee, leverage and maintenance margin rate.");
-    if (vals.concat([tp === null ? 0 : tp]).some(function (v) { return isNaN(v); })) return fail("Inputs must be numbers.");
-    if (entry <= 0 || stop <= 0) return fail("Entry and stop prices must be greater than 0.");
-    if (maxloss <= 0) return fail("Max loss must be greater than 0.");
-    if (feePct < 0) return fail("Fee cannot be negative.");
-    if (lev < 1) return fail("Leverage must be at least 1x.");
-    if (mmrPct < 0 || mmrPct >= 100) return fail("Maintenance margin rate must be between 0% and 100%.");
-    if (dir === "long" && stop >= entry) return fail("For a long, the stop-loss must be below the entry price.");
-    if (dir === "short" && stop <= entry) return fail("For a short, the stop-loss must be above the entry price.");
-    if (tp !== null) {
-      if (tp <= 0) return fail("Take-profit target must be greater than 0.");
-      if (dir === "long" && tp <= entry) return fail("For a long, the take-profit target must be above the entry price.");
-      if (dir === "short" && tp >= entry) return fail("For a short, the take-profit target must be below the entry price.");
+  function budget() {
+    if (riskMode === "fixed") {
+      var m = num("maxloss");
+      if (m === null) return { missing: true };
+      if (isNaN(m)) return { nan: true };
+      if (m <= 0) return { err: "err.maxloss" };
+      return { value: m, src: t("src.fixed") };
     }
+    var b = num("balance"), p = num("riskpct");
+    if (b === null || p === null) return { missing: true };
+    if (isNaN(b) || isNaN(p)) return { nan: true };
+    if (b <= 0) return { err: "err.balance" };
+    if (p <= 0 || p > 100) return { err: "err.riskpct" };
+    return { value: b * p / 100, src: t("src.pct", { b: fmt(b, b % 1 ? 2 : 0), p: String(p) }) };
+  }
+  function renderDerived() {
+    var el = $("pctDerived");
+    var b = num("balance"), p = num("riskpct");
+    if (b !== null && p !== null && isFinite(b) && isFinite(p) && b > 0 && p > 0) {
+      el.textContent = t("pct.derived", { v: fmt(b * p / 100, 2), b: fmt(b, b % 1 ? 2 : 0), p: String(p) });
+    } else el.textContent = "";
+  }
+
+  function calc() {
+    syncChips();
+    renderDerived();
+    lotDec = null;
+    var entry = num("entry"), stop = num("stop"), tp = num("tp"),
+        feePct = num("fee"), lev = num("lev"), mmrPct = num("mmr"), lot = num("lot");
+    var bg = budget();
+    if (bg.missing) return fail("err.missing");
+    var vals = [entry, stop, feePct, lev, mmrPct];
+    if (vals.some(function (v) { return v === null; })) return fail("err.missing");
+    if (bg.nan || vals.concat([tp === null ? 0 : tp, lot === null ? 0 : lot]).some(function (v) { return isNaN(v); })) return fail("err.numbers");
+    if (bg.err) return fail(bg.err);
+    var maxloss = bg.value;
+    if (entry <= 0 || stop <= 0) return fail("err.price");
+    if (feePct < 0) return fail("err.fee");
+    if (lev < 1) return fail("err.lev");
+    if (mmrPct < 0 || mmrPct >= 100) return fail("err.mmr");
+    if (dir === "long" && stop >= entry) return fail("err.longStop");
+    if (dir === "short" && stop <= entry) return fail("err.shortStop");
+    if (tp !== null) {
+      if (tp <= 0) return fail("err.tpPos");
+      if (dir === "long" && tp <= entry) return fail("err.longTp");
+      if (dir === "short" && tp >= entry) return fail("err.shortTp");
+    }
+    var useStep = lot !== null;
+    var lotStr = $("lot").value.trim();
+    if (useStep && lot <= 0) return fail("err.lot");
+    var dec = useStep ? decimalsOf(lotStr) : null;
+    if (useStep && dec > 12) dec = 12;
     $("err").className = "err";
 
     var feeRate = feePct / 2 / 100;
     var mmr = mmrPct / 100;
     var stopDist = Math.abs(entry - stop);
     var unitLoss = stopDist + feeRate * entry + feeRate * stop;
-    var qty = maxloss / unitLoss;
+    var rawQty = maxloss / unitLoss;
+    var qty = rawQty;
+    if (useStep) {
+      qty = floorStep(rawQty, lot, dec);
+      if (!(qty > 0)) return fail("err.lotZero", { step: lotStr });
+      lotDec = dec;
+    }
     var notional = qty * entry;
     var margin = notional / lev;
     var fees = qty * feeRate * (entry + stop);
     var loss = qty * stopDist + fees;
+    // Guard against float dust pushing the rounded loss above budget.
+    if (useStep && loss > maxloss + 1e-9) {
+      qty = roundDec(qty - Math.pow(10, -dec) * Math.round(lot * Math.pow(10, dec)), dec);
+      if (!(qty > 0)) return fail("err.lotZero", { step: lotStr });
+      notional = qty * entry; margin = notional / lev; fees = qty * feeRate * (entry + stop); loss = qty * stopDist + fees;
+    }
 
     $("oQty").textContent = fmtQty(qty);
+    $("oQtySub").textContent = useStep ? t("qty.rounded", { step: lotStr, raw: fmt(rawQty, Math.min(Math.max(dec, 4), 8)) }) : t("qty.exact");
     $("oNotional").textContent = fmt(notional, 2);
-    $("oStopDist").textContent = "Stop distance " + fmt(stopDist / entry * 100, 2) + "%";
+    $("oStopDist").textContent = t("stopDist", { v: fmt(stopDist / entry * 100, 2) });
     $("oMargin").textContent = fmt(margin, 2);
-    $("oMarginSub").textContent = "At " + fmt(lev, lev % 1 ? 1 : 0) + "x isolated";
+    $("oMarginSub").textContent = t("marginSub", { v: fmt(lev, lev % 1 ? 1 : 0) });
     $("oLoss").textContent = fmt(loss, 2);
-    $("oFees").textContent = "Of which fees ≈ " + fmt(fees, 2) + " USDT";
+    $("oFees").textContent = t("fees", { v: fmt(fees, 2) }) + " · " + t("budget", { v: fmt(maxloss, 2), src: bg.src });
 
     var liq = liqPrice(dir, entry, lev, mmr);
     var liqDist = Math.abs(entry - liq);
@@ -384,63 +724,158 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     if (dir === "long" && liq < 0) liq = 0;
     var buf = liqDist / stopDist;
     $("oLiq").textContent = fmtPrice(liq);
-    $("oLiqSub").textContent = "Distance from entry " + fmt(liqDist / entry * 100, 2) + "% · " + (dir === "long" ? "long" : "short") + " isolated";
+    $("oLiqSub").textContent = t("liqSub", { v: fmt(liqDist / entry * 100, 2), dir: lang === "zh" ? t(dir === "long" ? "dir.long" : "dir.short") : (dir === "long" ? "long" : "short") });
     $("oBuf").textContent = fmt(buf, 2) + "×";
     if (beyond && buf >= BUF_MIN) {
-      setBadge($("oBufBadge"), "pass", "PASS ≥ 1.25×");
-      $("oBufHint").textContent = "Liquidation is beyond the stop with enough buffer.";
+      setBadge($("oBufBadge"), "pass", t("buf.pass"));
+      $("oBufHint").textContent = t("buf.passHint");
     } else {
-      setBadge($("oBufBadge"), "fail", "FAIL < 1.25×");
+      setBadge($("oBufBadge"), "fail", t("buf.fail"));
       var ml = maxLevForBuffer(dir, entry, stop, lev, mmr);
-      var why = beyond ? "Buffer is below 1.25×." : "Liquidation is reached before the stop.";
-      $("oBufHint").textContent = why + (ml ? " Lower leverage to " + fmt(ml, ml % 1 ? 1 : 0) + "x or below to pass." : " Even 1x does not pass with these inputs.");
+      var why = beyond ? t("buf.low") : t("buf.before");
+      $("oBufHint").textContent = why + (ml ? t("buf.lower", { v: fmt(ml, ml % 1 ? 1 : 0) }) : t("buf.none"));
     }
 
     if (tp === null) {
       $("oRR").textContent = "—";
-      $("oRRSub").textContent = "Enter a take-profit target to compute RR.";
-      setBadge($("oRRBadge"), "na", "RR gate ≥ 1.0: not checked");
+      $("oRRSub").textContent = t("rr.none");
+      setBadge($("oRRBadge"), "na", t("rr.na"));
     } else {
       var reward = Math.abs(tp - entry);
       var priceRR = reward / stopDist;
       var netProfit = qty * reward - qty * feeRate * (entry + tp);
       var effRR = netProfit / loss;
       $("oRR").textContent = fmt(effRR, 2);
-      $("oRRSub").textContent = "Effective (fees incl.) · price RR " + fmt(priceRR, 2) + " · target " + fmtPrice(tp);
-      if (effRR >= RR_MIN) setBadge($("oRRBadge"), "pass", "PASS ≥ 1.0");
-      else setBadge($("oRRBadge"), "fail", "FAIL < 1.0");
+      $("oRRSub").textContent = t("rr.sub", { p: fmt(priceRR, 2), t: fmtPrice(tp) });
+      if (effRR >= RR_MIN) setBadge($("oRRBadge"), "pass", t("rr.pass"));
+      else setBadge($("oRRBadge"), "fail", t("rr.fail"));
     }
 
-    var q40 = qty * 0.4, q60 = qty - q40;
-    $("s40q").textContent = fmtQty(q40); $("s40n").textContent = fmt(q40 * entry, 2); $("s40l").textContent = fmt(maxloss * 0.4, 2);
-    $("s60q").textContent = fmtQty(q60); $("s60n").textContent = fmt(q60 * entry, 2); $("s60l").textContent = fmt(maxloss * 0.6, 2);
-    $("t50").textContent = fmtQty(qty * 0.5);
-    $("t30").textContent = fmtQty(qty * 0.3);
-    $("t20").textContent = fmtQty(qty - qty * 0.5 - qty * 0.3);
-    $("t30ref").textContent = tp === null ? "Then lock stop at TP1 area" : "Target reference " + fmtPrice(tp) + "; then lock stop at TP1 area";
+    // Exchange minimum checks (only when the current step came from a Binance lookup for this step)
+    var warns = [];
+    if (bnInfo && useStep && Math.abs(Number(bnInfo.step) - lot) < 1e-15) {
+      if (bnInfo.minQty && qty < bnInfo.minQty) warns.push(t("warn.minQty", { q: fmtQty(qty), m: bnInfo.minQty, sym: bnInfo.symbol }));
+      if (bnInfo.minNotional && notional < bnInfo.minNotional) warns.push(t("warn.minNotional", { n: fmt(notional, 2), m: bnInfo.minNotional, sym: bnInfo.symbol }));
+    }
+    $("warnBox").textContent = warns.join(" ");
+    $("warnBox").className = "warnbox" + (warns.length ? " show" : "");
+
+    var q40 = qty * 0.4, q60;
+    if (useStep) { q40 = floorStep(q40, lot, dec); q60 = roundDec(qty - q40, dec); }
+    else q60 = qty - q40;
+    $("s40q").textContent = fmtQty(q40); $("s40n").textContent = fmt(q40 * entry, 2); $("s40l").textContent = fmt(q40 * unitLoss, 2);
+    $("s60q").textContent = fmtQty(q60); $("s60n").textContent = fmt(q60 * entry, 2); $("s60l").textContent = fmt(q60 * unitLoss, 2);
+    $("spNote").textContent = useStep ? t("sp.noteStep", { step: lotStr }) : t("sp.note");
+
+    var t50 = qty * 0.5, t30 = qty * 0.3, t20;
+    if (useStep) { t50 = floorStep(t50, lot, dec); t30 = floorStep(t30, lot, dec); t20 = roundDec(qty - t50 - t30, dec); }
+    else t20 = qty - t50 - t30;
+    $("t50").textContent = fmtQty(t50);
+    $("t30").textContent = fmtQty(t30);
+    $("t20").textContent = fmtQty(t20);
+    $("t30ref").textContent = tp === null ? t("tp.r2") : t("tp.r2tp", { t: fmtPrice(tp) });
+    $("tpNote").textContent = useStep ? t("tp.noteStep", { step: lotStr }) : "";
   }
 
   function load(ex) {
-    setDirSilent(ex.dir);
+    dir = ex.dir; syncDir();
     $("entry").value = ex.entry; $("stop").value = ex.stop; $("tp").value = ex.tp;
     $("maxloss").value = ex.maxloss; $("fee").value = ex.fee; $("lev").value = ex.lev; $("mmr").value = ex.mmr;
+    $("lot").value = ""; bnInfo = null;
+    riskMode = "fixed";
+    $("modeFixed").setAttribute("aria-pressed", "true"); $("modePct").setAttribute("aria-pressed", "false");
+    $("fixedBox").hidden = false; $("pctBox").hidden = true;
     calc();
   }
-  function setDirSilent(d) {
-    dir = d;
-    $("dirLong").setAttribute("aria-pressed", d === "long" ? "true" : "false");
-    $("dirShort").setAttribute("aria-pressed", d === "short" ? "true" : "false");
+
+  // ---- Binance public quick fill ----
+  var eiPromise = null;
+  function getExchangeInfo() {
+    if (!eiPromise) {
+      eiPromise = fetch(BN + "/fapi/v1/exchangeInfo", { method: "GET", credentials: "omit" }).then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).catch(function (e) { eiPromise = null; throw e; });
+    }
+    return eiPromise;
+  }
+  function renderBn() {
+    var el = $("bnStatus");
+    if (!bnState) { el.textContent = ""; el.className = "bnstatus"; return; }
+    el.textContent = t(bnState.key, bnState.args);
+    el.className = "bnstatus " + (bnState.cls || "");
+  }
+  function setBn(key, args, cls) { bnState = key ? { key: key, args: args, cls: cls } : null; renderBn(); }
+  function normSymbol(s) {
+    s = String(s || "").trim().toUpperCase().replace(/[\s\/\-_]/g, "");
+    if (!s) return "";
+    if (!/(USDT|USDC)$/.test(s)) s += "USDT";
+    return s;
+  }
+  function quickFill() {
+    var sym = normSymbol($("bnSymbol").value);
+    if (!sym) return setBn("bn.empty", null, "bad");
+    var btn = $("bnFetch");
+    btn.disabled = true; btn.textContent = t("bn.loading");
+    function priceP() {
+      return fetch(BN + "/fapi/v1/ticker/price?symbol=" + encodeURIComponent(sym), { method: "GET", credentials: "omit" }).then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+      });
+    }
+    // Check the symbol against exchangeInfo first, so unknown symbols never trigger a 400 price request.
+    getExchangeInfo().then(function (ei) {
+      var info = (ei.symbols || []).filter(function (s) { return s.symbol === sym; })[0];
+      if (!info) { setBn("bn.notFound", { sym: sym }, "bad"); return null; }
+      return priceP().then(function (pr) {
+        if (!pr.ok || !pr.j || pr.j.price == null) { setBn("bn.fail", null, "bad"); return null; }
+        return { pr: pr, info: info };
+      });
+    }).then(function (res) {
+      if (!res) return;
+      var pr = res.pr, info = res.info;
+      var lotF = (info.filters || []).filter(function (f) { return f.filterType === "LOT_SIZE"; })[0];
+      var mnF = (info.filters || []).filter(function (f) { return f.filterType === "MIN_NOTIONAL"; })[0];
+      var step = lotF ? lotF.stepSize : null;
+      var price = Number(pr.j.price);
+      $("entry").value = String(price);
+      if (step) $("lot").value = String(Number(step));
+      bnInfo = { symbol: sym, base: (info.baseAsset || "").replace(/^1000/, ""), step: step ? String(Number(step)) : null, minQty: lotF ? Number(lotF.minQty) : null, minNotional: mnF ? Number(mnF.notional) : null, price: price };
+      $("bnSymbol").value = sym;
+      setBn("bn.ok", { sym: sym, price: fmtPrice(price), step: step ? String(Number(step)) : "—", minQty: lotF ? String(Number(lotF.minQty)) : "—" }, "ok");
+      calc();
+    }).catch(function () {
+      setBn("bn.fail", null, "bad");
+    }).then(function () {
+      btn.disabled = false; btn.textContent = t("bn.fetch");
+    });
   }
 
   $("dirLong").addEventListener("click", function () { setDir("long"); });
   $("dirShort").addEventListener("click", function () { setDir("short"); });
-  $("ml5").addEventListener("click", function () { $("maxloss").value = 5; calc(); });
-  $("ml10").addEventListener("click", function () { $("maxloss").value = 10; calc(); });
+  $("modeFixed").addEventListener("click", function () { setMode("fixed"); });
+  $("modePct").addEventListener("click", function () { setMode("pct"); });
+  document.querySelectorAll("#lossChips .chip").forEach(function (b) {
+    b.addEventListener("click", function () { $("maxloss").value = b.getAttribute("data-loss"); calc(); });
+  });
+  document.querySelectorAll("#pctChips .chip").forEach(function (b) {
+    b.addEventListener("click", function () { $("riskpct").value = b.getAttribute("data-pct"); calc(); });
+  });
+  document.querySelectorAll("[data-step]").forEach(function (b) {
+    b.addEventListener("click", function () { $("lot").value = b.getAttribute("data-step"); bnInfo = null; calc(); });
+  });
+  $("bnFetch").addEventListener("click", quickFill);
+  $("bnSymbol").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); quickFill(); } });
+  $("lot").addEventListener("input", function () { /* keep bnInfo; checks compare step */ });
   $("exLong").addEventListener("click", function () { load({ dir: "long", entry: 100, stop: 98, tp: 104, maxloss: 10, fee: 0.15, lev: 10, mmr: 0.4 }); });
   $("exShort").addEventListener("click", function () { load({ dir: "short", entry: 100, stop: 102, tp: 96, maxloss: 10, fee: 0.15, lev: 10, mmr: 0.4 }); });
   $("exFail").addEventListener("click", function () { load({ dir: "long", entry: 100, stop: 95, tp: 110, maxloss: 10, fee: 0.15, lev: 25, mmr: 0.4 }); });
   ids.forEach(function (id) { $(id).addEventListener("input", calc); });
-  calc();
+  document.querySelectorAll(".langsw button").forEach(function (b) {
+    b.addEventListener("click", function () { var l = b.getAttribute("data-lang"); saveLang(l); applyLang(l); });
+  });
+  window.addEventListener("storage", function (e) { if (e.key === LANG_KEY) applyLang(readLang()); });
+  window.addEventListener("pageshow", function () { var l = readLang(); if (l !== lang) applyLang(l); });
+  applyLang(readLang());
 })();
 </script>
 </body>
