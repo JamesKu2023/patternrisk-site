@@ -265,3 +265,162 @@ test("GB18030-encoded Chinese CSV decodes", () => {
   assert.equal(p.trades.length, 1);
   approx(p.trades[0].pnl, 5);
 });
+
+// ---------- Loss Leak Mirror ----------
+function mirrorOf(rows, opts) {
+  // rows: [time, symbol, side, pnl, fee?, type?]
+  const csv = "time,symbol,side,pnl,fee,type\n" + rows.map((r) => r.join(",")).join("\n");
+  const p = R.parseFile(csv);
+  assert.ok(p.ok);
+  const m = R.mergeFiles([p]);
+  return { events: m.events, mr: R.lossLeakMirror(m.events, opts || {}), s: R.computeStats(m.events, opts || {}) };
+}
+const sumNet = (events, set) => events.reduce((a, e, i) => a + (set && set.has(i) ? 0 : e.pnl + e.fee + e.funding), 0);
+
+test("Mirror leak 1: fees + funding drag shown with shares, never removed", () => {
+  const { mr } = mirrorOf([
+    ["2026-12-01 10:00:00", "BTCUSDT", "long", 100, -2],
+    ["2026-12-01 12:00:00", "BTCUSDT", "long", -10, -1]
+  ]);
+  approx(mr.categories.costs.drag, 3);
+  approx(mr.categories.costs.shareOfGrossProfit, 0.03);
+  approx(mr.categories.costs.shareOfGrossLoss, 0.3);
+  approx(mr.disciplineNet, mr.actualNet);
+  approx(mr.actualNet, 87);
+});
+
+test("Mirror leak 2: oversized by median loss (no 1R) and liquidation tag", () => {
+  const { mr } = mirrorOf([
+    ["2026-12-01 01:00:00", "BTCUSDT", "long", -10, 0],
+    ["2026-12-02 01:00:00", "BTCUSDT", "long", -10, 0],
+    ["2026-12-03 01:00:00", "BTCUSDT", "long", -12, 0],
+    ["2026-12-04 01:00:00", "BTCUSDT", "long", -40, 0],
+    ["2026-12-05 01:00:00", "ETHUSDT", "short", -5, 0, "强平"]
+  ]);
+  assert.equal(mr.basis, "median");
+  approx(mr.medianLoss, 10);
+  approx(mr.threshold, 25);
+  assert.equal(mr.categories.oversized.count, 2); // -40 by size, -5 by liquidation tag
+  assert.equal(mr.categories.oversized.liquidations, 1);
+  approx(mr.categories.oversized.impact, 45);
+});
+
+test("Mirror leak 2: 1R baseline switches threshold to 1.5 x 1R", () => {
+  const rows = [
+    ["2026-12-01 01:00:00", "BTCUSDT", "long", -10, 0],
+    ["2026-12-02 01:00:00", "BTCUSDT", "long", -16, 0],
+    ["2026-12-03 01:00:00", "BTCUSDT", "long", -41, 0]
+  ];
+  const a = mirrorOf(rows).mr;
+  assert.equal(a.categories.oversized.count, 1);
+  const b = mirrorOf(rows, { oneR: 10 }).mr;
+  assert.equal(b.basis, "oneR");
+  approx(b.threshold, 15);
+  assert.equal(b.categories.oversized.count, 2);
+});
+
+test("Mirror leak 3: revenge re-entry within window only after a losing close", () => {
+  const { mr } = mirrorOf([
+    ["2026-12-01 10:00:00", "BTCUSDT", "long", -10, 0],
+    ["2026-12-01 10:20:00", "ETHUSDT", "long", -6, 0],   // 20 min after loss -> revenge
+    ["2026-12-01 10:40:00", "ETHUSDT", "long", 8, 0],    // winner -> not revenge
+    ["2026-12-01 10:50:00", "SOLUSDT", "long", -4, 0],   // previous close was a win -> not revenge
+    ["2026-12-01 13:00:00", "SOLUSDT", "long", -3, 0],   // previous loss but 130 min later -> not revenge
+    ["2026-12-01 13:30:00", "SOLUSDT", "long", -3, 0]    // 30 min after loss -> revenge (inclusive)
+  ]);
+  assert.equal(mr.categories.revenge.count, 2);
+  approx(mr.categories.revenge.impact, 9);
+});
+
+test("Mirror leak 4: overtrading counts losing closes beyond the M-th close of a UTC day", () => {
+  const rows = [];
+  for (let i = 0; i < 8; i++) rows.push(["2026-12-01 " + String(i + 1).padStart(2, "0") + ":00:00", "BTCUSDT", "long", i === 6 ? 5 : -2, 0]);
+  rows.push(["2026-12-02 01:00:00", "BTCUSDT", "long", -9, 0]);
+  const { mr } = mirrorOf(rows);
+  assert.equal(mr.categories.overtrading.count, 1); // 7th is a winner, 8th is a loser
+  approx(mr.categories.overtrading.impact, 2);
+  assert.equal(mr.overDays.length, 1);
+  assert.equal(mr.overDays[0].closes, 8);
+});
+
+test("Mirror union: a record hitting several rules is removed only once", () => {
+  // 8 closes on one day; the 8th is a big loss 10 min after a loss -> oversized + revenge + overtrading
+  const rows = [];
+  for (let i = 0; i < 6; i++) rows.push(["2026-12-01 " + String(i + 1).padStart(2, "0") + ":00:00", "BTCUSDT", "long", i % 2 ? 4 : -4, 0]);
+  rows.push(["2026-12-01 08:00:00", "BTCUSDT", "long", -4, 0]);
+  rows.push(["2026-12-01 08:10:00", "BTCUSDT", "long", -50, 0]);
+  const { mr, events, s } = mirrorOf(rows);
+  assert.equal(mr.categories.oversized.count, 1);
+  assert.equal(mr.categories.revenge.count, 1);
+  assert.equal(mr.categories.overtrading.count, 2);
+  assert.equal(mr.overlap, 1);
+  assert.equal(mr.removedCount, 2);
+  approx(mr.actualNet, s.net);
+  approx(mr.saved, 54);
+  approx(mr.disciplineNet, mr.actualNet + 54);
+  const last = mr.curve[mr.curve.length - 1];
+  approx(last.actual, mr.actualNet);
+  approx(last.discipline, mr.disciplineNet);
+  // independent sum exceeds union savings by the overlapped record
+  const indep = mr.categories.oversized.impact + mr.categories.revenge.impact + mr.categories.overtrading.impact;
+  assert.ok(indep > mr.saved);
+});
+
+test("Mirror custom thresholds take effect and unchecked leaks are kept", () => {
+  const rows = [
+    ["2026-12-01 10:00:00", "BTCUSDT", "long", -10, 0],
+    ["2026-12-01 10:45:00", "ETHUSDT", "long", -6, 0]
+  ];
+  assert.equal(mirrorOf(rows).mr.categories.revenge.count, 0);
+  assert.equal(mirrorOf(rows, { revengeMinutes: 60 }).mr.categories.revenge.count, 1);
+  const day = [];
+  for (let i = 0; i < 4; i++) day.push(["2026-12-02 " + String(i + 1).padStart(2, "0") + ":00:00", "BTCUSDT", "long", -3, 0]);
+  assert.equal(mirrorOf(day).mr.categories.overtrading.count, 0);
+  assert.equal(mirrorOf(day, { maxTradesPerDay: 2 }).mr.categories.overtrading.count, 2);
+  const loose = mirrorOf([["2026-12-03 01:00:00", "BTCUSDT", "long", -10, 0], ["2026-12-04 01:00:00", "BTCUSDT", "long", -10, 0], ["2026-12-05 01:00:00", "BTCUSDT", "long", -22, 0]]).mr;
+  assert.equal(loose.categories.oversized.count, 0);
+  const strict = mirrorOf([["2026-12-03 01:00:00", "BTCUSDT", "long", -10, 0], ["2026-12-04 01:00:00", "BTCUSDT", "long", -10, 0], ["2026-12-05 01:00:00", "BTCUSDT", "long", -22, 0]], { oversizeMedianMult: 2 }).mr;
+  assert.equal(strict.categories.oversized.count, 1);
+  const off = mirrorOf(rows, { revengeMinutes: 60, include: { oversized: false, revenge: false, overtrading: false } }).mr;
+  assert.equal(off.removedCount, 0);
+  approx(off.saved, 0);
+});
+
+test("Mirror boundaries: empty input and all-winning records", () => {
+  const e = R.lossLeakMirror([], {});
+  assert.equal(e.closes, 0);
+  approx(e.actualNet, 0);
+  approx(e.disciplineNet, 0);
+  approx(e.saved, 0);
+  assert.equal(e.flagged.length, 0);
+  assert.equal(e.biggest, null);
+  assert.equal(e.curve.length, 1);
+  const { mr } = mirrorOf([
+    ["2026-12-01 10:00:00", "BTCUSDT", "long", 5, -0.1],
+    ["2026-12-01 10:10:00", "BTCUSDT", "long", 7, -0.1]
+  ]);
+  assert.equal(mr.flagged.length, 0);
+  assert.equal(mr.threshold, null);
+  approx(mr.saved, 0);
+  approx(mr.disciplineNet, mr.actualNet);
+});
+
+test("Mirror on sample dataset hits oversized, revenge and overtrading; markdown includes the section", () => {
+  const files = R.sampleFiles();
+  const m = R.mergeFiles(files.map((f) => R.parseFile(f.text)));
+  const s = R.computeStats(m.events, {});
+  const mr = R.lossLeakMirror(m.events, {});
+  assert.ok(mr.categories.oversized.count >= 1 && mr.categories.oversized.liquidations >= 1);
+  assert.ok(mr.categories.revenge.count >= 1);
+  assert.ok(mr.categories.overtrading.count >= 1);
+  assert.ok(mr.actualNet < 0);
+  assert.ok(mr.saved > 0);
+  assert.ok(mr.disciplineNet > mr.actualNet);
+  approx(mr.actualNet, s.net);
+  const ids = new Set(mr.union.map((c) => c.ei));
+  assert.equal(ids.size, mr.removedCount);
+  const zh = R.markdownReport(s, { lang: "zh", sample: true, mirror: mr });
+  const en = R.markdownReport(s, { lang: "en", sample: true, mirror: mr });
+  assert.ok(zh.includes("合约亏损照妖镜归因 & 纪律挽损测算"));
+  assert.ok(en.includes("Loss Leak Mirror & discipline what-if"));
+});

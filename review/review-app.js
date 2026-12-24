@@ -26,8 +26,29 @@
       "kpi.title": "2 · Performance overview", "btn.md": "Export Markdown report", "btn.csv": "Export cleaned CSV",
       "eq.title": "3 · Equity curve", "eq.sub": "Cumulative gross realized PnL vs. net PnL after fees and funding. The gap between the lines is the fee & funding drag.",
       "eq.gross": "Gross realized PnL", "eq.net": "Net PnL (after fees & funding)", "eq.gap": "Fee & funding drag",
-      "sym.title": "4 · By symbol", "sym.sub": "Click a column header to sort.",
-      "side.title": "5 · Long vs short", "side.sub": "Closed trades by position direction.", "side.note": "Net per side includes fees on the closing fills; opening fees and funding are in the totals above.",
+      "mir.title": "4 · Loss Leak Mirror & discipline what-if",
+      "mir.sub": "Transparent, adjustable rules split your losses into four leaks, then simulate what your net PnL would have been without the rule-breaking trades.",
+      "btn.png": "Export comparison card PNG",
+      "mir.rev": "Revenge window (minutes)", "mir.day": "Max closes per UTC day", "mir.multR": "Oversized if net loss > × 1R", "mir.multM": "No 1R: oversized if net loss > × median loss",
+      "mir.basisR": "Oversized threshold: net loss > {m} × 1R ({r} U) = {t} U, or any close marked liquidation / 强平 / 爆仓 / ADL.",
+      "mir.basisM": "Oversized threshold (no 1R baseline): net loss > {m} × median losing close ({med} U) = {t} U, or any close marked liquidation / 强平 / 爆仓 / ADL.",
+      "mir.basisNone": "No losing closes and no 1R baseline: oversized detection uses liquidation / ADL tags only.",
+      "leak.costs": "1 · Fees + funding drag", "leak.costs.s": "{gp} of gross profit · {gl} of gross loss · friction cost, not removed",
+      "leak.oversized": "Oversized loss / liquidation", "leak.revenge": "Revenge re-entry", "leak.overtrading": "Overtrading",
+      "leak.n": "2 · Oversized loss / liquidation", "leak.n.s": "{n} records · {q} liquidation / ADL tagged",
+      "leak.r": "3 · Revenge re-entry", "leak.r.s": "{n} records · within {m} min after a loss",
+      "leak.o": "4 · Overtrading", "leak.o.s": "{n} records · {d} day(s) over {m} closes",
+      "leak.biggest": "BIGGEST",
+      "sim.title": "What-if discipline simulator", "sim.sub": "Tick the leaks you would have avoided. Each trade is removed at most once, even if it breaks several rules.",
+      "sim.note": "Behavioural rules are heuristics on closing records. Net per close = realized PnL + fee + funding booked on that closing record. The discipline curve is a what-if, not a promise.",
+      "sim.actual": "Actual net PnL", "sim.disc": "Discipline net PnL", "sim.disc.s": "{n} rule-breaking records removed (union)",
+      "sim.saved.pos": "Saved by discipline", "sim.saved.less": "less lost / more earned if disciplined", "sim.saved.zero": "No difference with the current selection", "sim.saved.neg": "Discipline result is lower with the current selection",
+      "cmp.title": "Actual equity vs discipline equity", "cmp.actual": "Actual net equity", "cmp.disc": "Discipline net equity", "cmp.gap": "Discipline savings gap",
+      "viol.title": "Flagged records", "viol.time": "Time (UTC)", "viol.net": "Net (U)", "viol.tags": "Rule tags", "viol.none": "No rule-breaking records detected with the current thresholds.",
+      "viol.liq": "Liquidation / ADL", "viol.kept": "not selected",
+      "fm.12": "Loss Leak Mirror: oversized = net-losing close beyond the threshold (× 1R when a 1R baseline is set, otherwise × median losing close) or marked liquidation / ADL; revenge = net-losing close within N minutes after a net-losing close; overtrading = net-losing closes beyond the first M closes of the same UTC day. Category impacts are independent; the discipline result removes the union, each record once. Fees and funding are shown separately and never removed.",
+      "sym.title": "5 · By symbol", "sym.sub": "Click a column header to sort.",
+      "side.title": "6 · Long vs short", "side.sub": "Closed trades by position direction.", "side.note": "Net per side includes fees on the closing fills; opening fees and funding are in the totals above.",
       "th.symbol": "Symbol", "th.trades": "Trades", "th.win": "Win rate", "th.gross": "Gross PnL", "th.costs": "Fees + funding", "th.net": "Net PnL", "th.side": "Side",
       "fm.title": "Formulas, supported formats & assumptions",
       "fm.1": "Closed trade = one closing fill / realized-PnL record with non-zero realized PnL. Partial take-profits are counted as separate closing records.",
@@ -94,8 +115,29 @@
       "kpi.title": "2 · 绩效概览", "btn.md": "导出 Markdown 复盘简报", "btn.csv": "导出清洗后的 CSV",
       "eq.title": "3 · 净值曲线", "eq.sub": "累计毛已实现盈亏 与 扣除手续费和资金费后的净盈亏对比，两条线之间的差距即费用损耗。",
       "eq.gross": "毛已实现盈亏", "eq.net": "净盈亏（扣费后）", "eq.gap": "手续费与资金费损耗",
-      "sym.title": "4 · 按币种拆解", "sym.sub": "点击表头可排序。",
-      "side.title": "5 · 多空方向拆解", "side.sub": "按持仓方向统计平仓记录。", "side.note": "各方向净盈亏包含平仓成交的手续费；开仓手续费与资金费计入上方总计。",
+      "mir.title": "4 · 合约亏损照妖镜 & 纪律模拟",
+      "mir.sub": "用完全透明、可调阈值的规则，把亏损拆成四类漏洞，并模拟剔除违规单后「假如按纪律执行」的净盈亏。",
+      "btn.png": "导出对比分享图 PNG",
+      "mir.rev": "上头重入窗口（分钟）", "mir.day": "单日（UTC）最多平仓笔数", "mir.multR": "净亏 > × 1R 判为超损", "mir.multM": "未设 1R：净亏 > × 中位亏损额 判为超损",
+      "mir.basisR": "超损口径：单笔净亏 > {m} × 1R（{r} U）= {t} U，或平仓记录含强平 / 爆仓 / liquidation / ADL 标记。",
+      "mir.basisM": "超损口径（未设 1R 基准）：单笔净亏 > {m} × 中位亏损额（{med} U）= {t} U，或平仓记录含强平 / 爆仓 / liquidation / ADL 标记。",
+      "mir.basisNone": "没有亏损平仓且未设 1R 基准：超损仅按强平 / ADL 标记识别。",
+      "leak.costs": "1 · 手续费 + 资金费失血", "leak.costs.s": "占毛盈利 {gp} · 占总亏损 {gl} · 摩擦成本，不剔除",
+      "leak.oversized": "超损 / 疑似强平", "leak.revenge": "上头重入", "leak.overtrading": "过度交易",
+      "leak.n": "2 · 超损 / 疑似强平失控单", "leak.n.s": "{n} 笔 · 其中强平 / ADL 标记 {q} 笔",
+      "leak.r": "3 · 亏损后上头重入", "leak.r.s": "{n} 笔 · 亏损后 {m} 分钟内再亏",
+      "leak.o": "4 · 单日过度交易", "leak.o.s": "{n} 笔 · {d} 天超过 {m} 笔",
+      "leak.biggest": "最大漏洞",
+      "sim.title": "假如按纪律执行 · 互动模拟", "sim.sub": "勾选你本可以避免的违规项；同一笔即使命中多条规则也最多只剔除一次。",
+      "sim.note": "行为类规则为基于平仓记录的启发式判定。单笔净额 = 该平仓记录的已实现盈亏 + 手续费 + 资金费。纪律曲线为测算结果，并非承诺收益。",
+      "sim.actual": "实际净盈亏", "sim.disc": "纪律净盈亏", "sim.disc.s": "{n} 笔违规单已剔除（并集去重）",
+      "sim.saved.pos": "按纪律可少亏 / 多赚", "sim.saved.less": "按纪律执行的差额", "sim.saved.zero": "当前勾选下没有差额", "sim.saved.neg": "当前勾选下纪律结果反而更低",
+      "cmp.title": "实际净值 vs 纪律净值对比曲线", "cmp.actual": "实际净值（扣费后）", "cmp.disc": "纪律净值（剔除勾选违规单）", "cmp.gap": "纪律挽损缺口",
+      "viol.title": "违规明细快查表", "viol.time": "时间（UTC）", "viol.net": "净额（U）", "viol.tags": "违规标签", "viol.none": "当前阈值下未检测到违规记录。",
+      "viol.liq": "强平 / ADL", "viol.kept": "未勾选",
+      "fm.12": "亏损照妖镜：超损 = 净亏超过阈值（设置 1R 时按 × 1R，否则按 × 中位亏损额）或带强平 / ADL 标记的平仓；上头重入 = 亏损平仓后 N 分钟内再次净亏平仓；过度交易 = 同一 UTC 自然日第 M 笔之后的超额净亏平仓。各类独立计算影响；纪律结果按并集剔除，每笔只扣一次。手续费与资金费单独展示，不参与剔除。",
+      "sym.title": "5 · 按币种拆解", "sym.sub": "点击表头可排序。",
+      "side.title": "6 · 多空方向拆解", "side.sub": "按持仓方向统计平仓记录。", "side.note": "各方向净盈亏包含平仓成交的手续费；开仓手续费与资金费计入上方总计。",
       "th.symbol": "币种", "th.trades": "笔数", "th.win": "胜率", "th.gross": "毛盈亏", "th.costs": "手续费 + 资金费", "th.net": "净盈亏", "th.side": "方向",
       "fm.title": "公式、支持格式与假设说明",
       "fm.1": "平仓笔数 = 一条已实现盈亏不为零的平仓成交 / 已实现盈亏记录。分批止盈按多条平仓记录分别计数。",
@@ -408,9 +450,211 @@
       renderSymbolTable(s);
       renderSideTable(s);
       lastStats = s;
+      renderMirror(oneR);
     }
     showErr(errors);
     showWarn(warns);
+  }
+
+  // ---------- Loss Leak Mirror ----------
+  var lastMirror = null;
+  function numOr(id, d) { var v = $(id).value.trim(); if (v === "") return d; var n = Number(v); return isFinite(n) && n > 0 ? n : d; }
+  function mirrorOpts(oneR) {
+    return {
+      oneR: oneR,
+      revengeMinutes: numOr("mRev", 30), maxTradesPerDay: numOr("mDay", 6),
+      oversizeRMult: numOr("mMultR", 1.5), oversizeMedianMult: numOr("mMultM", 2.5),
+      include: { oversized: $("incOver").checked, revenge: $("incRev").checked, overtrading: $("incOt").checked }
+    };
+  }
+  function tagHtml(c, inc) {
+    var h = c.tags.map(function (tg) {
+      var on = inc[tg];
+      return '<span class="tag ' + tg + (on ? "" : " kept") + '">' + esc(t("leak." + tg)) + (on ? "" : " · " + esc(t("viol.kept"))) + "</span>";
+    }).join("");
+    if (c.liq) h += '<span class="tag liq">' + esc(t("viol.liq")) + "</span>";
+    return h;
+  }
+  function renderMirror(oneR) {
+    var mr = R.lossLeakMirror(lastEvents, mirrorOpts(oneR));
+    lastMirror = mr;
+    var P = mr.params;
+    if (mr.basis === "oneR") $("mBasis").textContent = t("mir.basisR", { m: P.oversizeRMult, r: f2(P.oneR), t: f2(mr.threshold) });
+    else if (mr.threshold != null) $("mBasis").textContent = t("mir.basisM", { m: P.oversizeMedianMult, med: f2(mr.medianLoss), t: f2(mr.threshold) });
+    else $("mBasis").textContent = t("mir.basisNone");
+    var C = mr.categories, big = mr.biggest ? mr.biggest.key : null;
+    function leak(key, label, val, sub) {
+      return '<div class="leak' + (big === key ? " big" : "") + '">' + (big === key ? '<span class="badge">' + esc(t("leak.biggest")) + "</span>" : "") +
+        '<span class="k">' + esc(label) + '</span><span class="v' + (Math.abs(val) < 1e-9 ? " zero" : "") + '">' + (val > 1e-9 ? "−" : "") + f2(Math.abs(val)) + " U</span>" +
+        '<span class="s">' + esc(sub) + "</span></div>";
+    }
+    $("leaks").innerHTML =
+      leak("costs", t("leak.costs"), Math.max(0, C.costs.drag), t("leak.costs.s", { gp: pct(C.costs.shareOfGrossProfit), gl: pct(C.costs.shareOfGrossLoss) })) +
+      leak("oversized", t("leak.n"), C.oversized.impact, t("leak.n.s", { n: C.oversized.count, q: C.oversized.liquidations })) +
+      leak("revenge", t("leak.r"), C.revenge.impact, t("leak.r.s", { n: C.revenge.count, m: P.revengeMinutes })) +
+      leak("overtrading", t("leak.o"), C.overtrading.impact, t("leak.o.s", { n: C.overtrading.count, d: mr.overDays.length, m: P.maxTradesPerDay }));
+    var savedSub = mr.saved > 1e-9 ? t("sim.saved.less") : mr.saved < -1e-9 ? t("sim.saved.neg") : t("sim.saved.zero");
+    $("simGrid").innerHTML =
+      kpi(t("sim.actual"), signed(mr.actualNet) + " U", "", cls(mr.actualNet)) +
+      kpi(t("sim.disc"), signed(mr.disciplineNet) + " U", t("sim.disc.s", { n: mr.removedCount }), cls(mr.disciplineNet)) +
+      '<div class="kpi hero"><span class="k">' + esc(t("sim.saved.pos")) + '</span><span class="v" id="simSaved">' + (mr.saved > 1e-9 ? "+" : "") + f2(mr.saved) + ' U</span><span class="s">' + esc(savedSub) + "</span></div>";
+    renderMirrorChart(mr);
+    var tb = document.querySelector("#violTable tbody");
+    tb.innerHTML = mr.flagged.map(function (c) {
+      return "<tr><td>" + esc(c.time) + "</td><td>" + esc(c.symbol) + "</td><td>" + esc(t(c.side) || c.side) + '</td><td class="' + cls(c.net) + '">' + signed(c.net) + '</td><td class="tags">' + tagHtml(c, mr.include) + "</td></tr>";
+    }).join("");
+    $("violEmpty").hidden = mr.flagged.length > 0;
+    document.querySelector("#violTable").hidden = mr.flagged.length === 0;
+  }
+  function renderMirrorChart(mr) {
+    var box = $("mirrorChart");
+    var c = mr.curve;
+    var W = 1000, H = 380, L = 74, Rr = 20, Tp = 18, B = 46;
+    var n = c.length - 1;
+    if (n < 1) { box.innerHTML = ""; return; }
+    var vals = [];
+    c.forEach(function (p) { vals.push(p.actual, p.discipline); });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    if (mn === mx) { mn -= 1; mx += 1; }
+    var pad = (mx - mn) * 0.06; mn -= pad; mx += pad;
+    var step = niceStep(mx - mn, 6);
+    var y0 = Math.floor(mn / step) * step, y1 = Math.ceil(mx / step) * step;
+    var X = function (i) { return L + (i / n) * (W - L - Rr); };
+    var Y = function (v) { return Tp + (1 - (v - y0) / (y1 - y0)) * (H - Tp - B); };
+    var svg = ['<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(t("cmp.title")) + '" xmlns="http://www.w3.org/2000/svg">'];
+    for (var v = y0; v <= y1 + step / 2; v += step) {
+      var y = Y(v);
+      svg.push('<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + (Math.abs(v) < step / 1e6 ? "#3b4a66" : "#1f2a3d") + '" stroke-width="1"/>');
+      svg.push('<text x="' + (L - 10) + '" y="' + (y + 4).toFixed(1) + '" fill="#9aa8bd" font-size="12" text-anchor="end" font-family="inherit">' + esc(f2(v, Math.abs(step) < 1 ? 2 : Math.abs(step) < 10 ? 1 : 0)) + "</text>");
+    }
+    var xt = Math.min(6, n);
+    for (var k = 0; k <= xt; k++) {
+      var idx = Math.round((k / xt) * n);
+      var x = X(idx);
+      var lab = String(idx);
+      var ts = c[idx].ts;
+      if (ts != null && k > 0) lab = R.fmtUTC(ts).slice(5, 10);
+      svg.push('<text x="' + x.toFixed(1) + '" y="' + (H - B + 20) + '" fill="#9aa8bd" font-size="12" text-anchor="' + (k === 0 ? "start" : k === xt ? "end" : "middle") + '" font-family="inherit">' + esc(lab) + "</text>");
+    }
+    svg.push('<text x="' + ((L + W - Rr) / 2) + '" y="' + (H - 6) + '" fill="#9aa8bd" font-size="12" text-anchor="middle" font-family="inherit">' + esc(t("ax.records")) + "</text>");
+    svg.push('<text transform="translate(16 ' + ((Tp + H - B) / 2) + ') rotate(-90)" fill="#9aa8bd" font-size="12" text-anchor="middle" font-family="inherit">' + esc(t("ax.pnl")) + "</text>");
+    var pa = c.map(function (p) { return X(p.i).toFixed(1) + "," + Y(p.actual).toFixed(1); });
+    var pd = c.map(function (p) { return X(p.i).toFixed(1) + "," + Y(p.discipline).toFixed(1); });
+    svg.push('<polygon points="' + pd.concat(pa.slice().reverse()).join(" ") + '" fill="#34d399" opacity="0.28"/>');
+    svg.push('<polyline points="' + pa.join(" ") + '" fill="none" stroke="#f87171" stroke-width="2.4" stroke-linejoin="round"/>');
+    svg.push('<polyline points="' + pd.join(" ") + '" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linejoin="round"/>');
+    var last = c[c.length - 1];
+    svg.push('<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(last.actual).toFixed(1) + '" r="4" fill="#f87171"/>');
+    svg.push('<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(last.discipline).toFixed(1) + '" r="4.5" fill="#34d399"/>');
+    svg.push("</svg>");
+    box.innerHTML = svg.join("");
+  }
+
+  // 1200×675 share card drawn locally on a canvas. Aggregates only: no symbols, no account data.
+  function drawShareCard(mr, s, zh, sample) {
+    var cv = document.createElement("canvas");
+    cv.width = 1200; cv.height = 675;
+    var g = cv.getContext("2d");
+    var F = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif';
+    var bg = g.createLinearGradient(0, 0, 1200, 675);
+    bg.addColorStop(0, "#0b0f17"); bg.addColorStop(1, "#101a2b");
+    g.fillStyle = bg; g.fillRect(0, 0, 1200, 675);
+    var glow = g.createRadialGradient(1050, 60, 10, 1050, 60, 520);
+    glow.addColorStop(0, "rgba(52,211,153,.18)"); glow.addColorStop(1, "rgba(52,211,153,0)");
+    g.fillStyle = glow; g.fillRect(0, 0, 1200, 675);
+    // logo + brand
+    g.fillStyle = "#131a29"; roundRect(g, 56, 44, 40, 40, 9); g.fill();
+    g.strokeStyle = "#34d399"; g.lineWidth = 3.2; g.lineJoin = "round"; g.lineCap = "round";
+    g.beginPath(); g.moveTo(61, 71); g.lineTo(68.5, 59); g.lineTo(76, 67.5); g.lineTo(83.5, 52.5); g.lineTo(91, 71); g.stroke();
+    g.fillStyle = "#e6edf6"; g.font = "700 26px " + F; g.textBaseline = "alphabetic";
+    g.fillText("PatternRisk", 110, 73);
+    if (sample) {
+      var tag = zh ? "示例数据" : "SAMPLE DATASET";
+      g.font = "800 16px " + F;
+      var tw = g.measureText(tag).width;
+      g.strokeStyle = "rgba(96,165,250,.7)"; g.lineWidth = 1.5; roundRect(g, 262, 50, tw + 22, 28, 14); g.stroke();
+      g.fillStyle = "#93c5fd"; g.fillText(tag, 273, 70);
+    }
+    g.fillStyle = "#e6edf6"; g.font = "800 44px " + F;
+    g.fillText(zh ? "合约亏损照妖镜 · 实际 vs 纪律" : "Loss Leak Mirror · Actual vs Discipline", 56, 150);
+    g.fillStyle = "#9aa8bd"; g.font = "500 20px " + F;
+    var per = s.from != null ? R.fmtUTC(s.from).slice(0, 10) + " → " + R.fmtUTC(s.to).slice(0, 10) + " UTC" : "";
+    g.fillText((zh ? "平仓 " : "Closed trades ") + s.trades + (zh ? " 笔" : "") + (per ? "  ·  " + per : "") + (zh ? "  ·  仅统计汇总，不含账户信息" : "  ·  aggregates only, no account data"), 56, 184);
+
+    // three big numbers
+    var boxes = [
+      { l: zh ? "实际净盈亏" : "Actual net PnL", v: mr.actualNet, col: mr.actualNet < 0 ? "#f87171" : "#34d399" },
+      { l: zh ? "纪律净盈亏" : "Discipline net PnL", v: mr.disciplineNet, col: mr.disciplineNet < 0 ? "#fbbf24" : "#34d399" },
+      { l: zh ? "按纪律可少亏 / 多赚" : "Saved by discipline", v: mr.saved, col: "#34d399", hero: true }
+    ];
+    boxes.forEach(function (b, i) {
+      var x = 56 + i * 366, y = 212, w = 346, h = 136;
+      g.fillStyle = b.hero ? "rgba(52,211,153,.12)" : "#131a29";
+      roundRect(g, x, y, w, h, 16); g.fill();
+      g.strokeStyle = b.hero ? "rgba(52,211,153,.7)" : "#1f2a3d"; g.lineWidth = 2; g.stroke();
+      g.fillStyle = "#9aa8bd"; g.font = "600 20px " + F; g.fillText(b.l, x + 22, y + 38);
+      g.fillStyle = b.col; g.font = "800 " + (b.hero ? 50 : 44) + "px " + F;
+      var txt = (b.v > 1e-9 ? "+" : "") + f2(b.v) + " U";
+      g.fillText(txt, x + 22, y + 104);
+    });
+
+    // biggest leak + selection
+    var names = zh ? { costs: "手续费 + 资金费失血", oversized: "超损 / 疑似强平", revenge: "上头重入", overtrading: "单日过度交易" } : { costs: "Fees + funding drag", oversized: "Oversized loss / liquidation", revenge: "Revenge re-entry", overtrading: "Overtrading" };
+    g.font = "600 21px " + F; g.fillStyle = "#e6edf6";
+    var bl = mr.biggest ? names[mr.biggest.key] + "  −" + f2(mr.biggest.amount) + " U" : (zh ? "无明显漏洞" : "No material leak");
+    g.fillText((zh ? "最大单类漏洞：" : "Biggest leak: ") + bl, 56, 392);
+    var sel = ["oversized", "revenge", "overtrading"].filter(function (k) { return mr.include[k]; }).map(function (k) { return names[k]; });
+    g.fillStyle = "#9aa8bd"; g.font = "500 18px " + F;
+    g.fillText((zh ? "纪律模拟剔除：" : "Discipline removes: ") + (sel.length ? sel.join(zh ? " + " : " + ") : "—") + (zh ? "（并集 " : " (union ") + mr.removedCount + (zh ? " 笔，每笔只扣一次）" : " records, each once)"), 56, 422);
+
+    // mini chart
+    var cx = 56, cy = 444, cw = 1088, ch = 160;
+    g.fillStyle = "#0f1522"; roundRect(g, cx, cy, cw, ch, 14); g.fill();
+    g.strokeStyle = "#1f2a3d"; g.lineWidth = 1.5; g.stroke();
+    var c = mr.curve, n = c.length - 1;
+    if (n >= 1) {
+      var vals = []; c.forEach(function (p) { vals.push(p.actual, p.discipline); });
+      var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+      if (mn === mx) { mn -= 1; mx += 1; }
+      var pad = (mx - mn) * 0.1; mn -= pad; mx += pad;
+      var X = function (i) { return cx + 18 + (i / n) * (cw - 36); };
+      var Y = function (v) { return cy + 14 + (1 - (v - mn) / (mx - mn)) * (ch - 28); };
+      if (mn < 0 && mx > 0) { g.strokeStyle = "#3b4a66"; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(n), Y(0)); g.stroke(); }
+      g.beginPath();
+      c.forEach(function (p, i) { if (i === 0) g.moveTo(X(p.i), Y(p.discipline)); else g.lineTo(X(p.i), Y(p.discipline)); });
+      for (var j = c.length - 1; j >= 0; j--) g.lineTo(X(c[j].i), Y(c[j].actual));
+      g.closePath(); g.fillStyle = "rgba(52,211,153,.28)"; g.fill();
+      [[ "actual", "#f87171"], ["discipline", "#34d399"]].forEach(function (ln) {
+        g.beginPath(); c.forEach(function (p, i) { if (i === 0) g.moveTo(X(p.i), Y(p[ln[0]])); else g.lineTo(X(p.i), Y(p[ln[0]])); });
+        g.strokeStyle = ln[1]; g.lineWidth = 3; g.lineJoin = "round"; g.stroke();
+      });
+    }
+    // legend + footer
+    g.font = "600 17px " + F;
+    g.fillStyle = "#f87171"; g.fillRect(56, 630, 26, 4); g.fillStyle = "#cbd5e1"; g.fillText(zh ? "实际净值" : "Actual net equity", 90, 637);
+    g.fillStyle = "#34d399"; g.fillRect(220, 630, 26, 4); g.fillStyle = "#cbd5e1"; g.fillText(zh ? "纪律净值" : "Discipline net equity", 254, 637);
+    g.fillStyle = "rgba(52,211,153,.35)"; g.fillRect(410, 625, 26, 12); g.fillStyle = "#cbd5e1"; g.fillText(zh ? "纪律挽损缺口" : "Discipline savings gap", 444, 637);
+    g.fillStyle = "#34d399"; g.font = "700 19px " + F; g.textAlign = "right";
+    g.fillText("patternrisk.xyz/review", 1144, 638);
+    g.textAlign = "left";
+    return cv;
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function exportPng() {
+    if (!lastStats || !lastMirror) return;
+    var cv = drawShareCard(lastMirror, lastStats, lang === "zh", lastSample);
+    var name = "patternrisk_loss_leak_mirror_" + (lastSample ? "sample_" : "") + stamp() + (lang === "zh" ? "_zh" : "_en") + ".png";
+    var done = function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+    };
+    if (cv.toBlob) cv.toBlob(done, "image/png");
+    else { var a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = name; a.click(); }
   }
 
   // ---------- export ----------
@@ -426,7 +670,7 @@
   function exportMd() {
     if (!lastStats) return;
     var srcs = files.filter(function (f) { return f.parsed && f.parsed.ok; }).map(function (f) { return f.name; });
-    var md = R.markdownReport(lastStats, { lang: lang, sample: lastSample, sources: srcs });
+    var md = R.markdownReport(lastStats, { lang: lang, sample: lastSample, sources: srcs, mirror: lastMirror });
     download("patternrisk_review_" + (lastSample ? "sample_" : "") + stamp() + (lang === "zh" ? "_zh" : "_en") + ".md", md, "text/markdown;charset=utf-8");
   }
   function exportCsv() {
@@ -448,6 +692,9 @@
   $("oneR").addEventListener("input", renderAll);
   $("expMd").addEventListener("click", exportMd);
   $("expCsv").addEventListener("click", exportCsv);
+  $("expPng").addEventListener("click", exportPng);
+  ["mRev", "mDay", "mMultR", "mMultM"].forEach(function (id) { $(id).addEventListener("input", renderAll); });
+  ["incOver", "incRev", "incOt"].forEach(function (id) { $(id).addEventListener("change", renderAll); });
   document.querySelectorAll("#symTable th.sortable").forEach(function (th) {
     th.addEventListener("click", function () {
       var k = th.getAttribute("data-k");
@@ -462,5 +709,5 @@
   window.addEventListener("pageshow", function () { var l = readLang(); if (l !== lang) applyLang(l); });
   applyLang(readLang());
 
-  window.PRReviewUI = { loadSample: loadSample, addText: function (n, x) { addText(n, x, false); renderAll(); }, state: function () { return { files: files.length, stats: lastStats }; } };
+  window.PRReviewUI = { loadSample: loadSample, addText: function (n, x) { addText(n, x, false); renderAll(); }, state: function () { return { files: files.length, stats: lastStats, mirror: lastMirror }; } };
 })();

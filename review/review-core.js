@@ -162,6 +162,18 @@
     return "unknown";
   }
 
+
+  // Liquidation / forced-close / ADL markers in the raw row text (EN + ZH), plus OKX numeric
+  // bill sub-types for liquidation (100-107, 110-111), forced reduction (112-115) and ADL (125-128).
+  var LIQ_RE = /liquidation|liquidat|强平|爆仓|強制平倉|adl|自动减仓|自動減倉/i;
+  var OKX_LIQ_SUB = { 100: 1, 101: 1, 102: 1, 103: 1, 104: 1, 105: 1, 106: 1, 107: 1, 110: 1, 111: 1, 112: 1, 113: 1, 114: 1, 115: 1, 125: 1, 126: 1, 127: 1, 128: 1 };
+  function rowLiquidated(r, map) {
+    if (LIQ_RE.test(r.join(" "))) return true;
+    var st = cell(r, map, "subType");
+    if (st != null && /^\d+$/.test(String(st).trim()) && OKX_LIQ_SUB[Number(String(st).trim())]) return true;
+    return false;
+  }
+
   // Determine the position direction that was closed / traded on this row.
   function inferDirection(side, posSide, action) {
     var ps = String(posSide || "").toLowerCase().trim();
@@ -282,7 +294,7 @@
         if (cls === "pnl") {
           if (amt == null) amt = pnl;
           if (amt == null) { out.skipped++; return; }
-          out.ledger.push({ ts: ts, time: fmtUTC(ts), symbol: sym, kind: "pnl", amount: amt, asset: asset, side: inferDirection(cell(r, map, "side"), cell(r, map, "posSide"), cell(r, map, "action"), sub), seq: idx });
+          out.ledger.push({ ts: ts, time: fmtUTC(ts), symbol: sym, kind: "pnl", amount: amt, asset: asset, side: inferDirection(cell(r, map, "side"), cell(r, map, "posSide"), cell(r, map, "action"), sub), seq: idx , liq: rowLiquidated(r, map) });
           return;
         }
         // OKX trade bill: pnl and fee on the same row
@@ -291,7 +303,7 @@
           var dir = inferDirection(cell(r, map, "side"), cell(r, map, "posSide"), cell(r, map, "action"), sub);
           if (fee != null && Math.abs(fee) > EPS) out.ledger.push({ ts: ts, time: fmtUTC(ts), symbol: sym, kind: "fee", amount: fee > 0 && !/^\s*-/.test(String(cell(r, map, "fee"))) ? -fee : fee, asset: asset, seq: idx });
           var p = pnl != null ? pnl : 0;
-          if (Math.abs(p) > EPS) out.ledger.push({ ts: ts, time: fmtUTC(ts), symbol: sym, kind: "pnl", amount: p, asset: asset, side: dir, seq: idx });
+          if (Math.abs(p) > EPS) out.ledger.push({ ts: ts, time: fmtUTC(ts), symbol: sym, kind: "pnl", amount: p, asset: asset, side: dir, seq: idx , liq: rowLiquidated(r, map) });
           return;
         }
         if (cls === "unknown") out.skipped++;
@@ -322,7 +334,7 @@
       out.trades.push({
         ts: ts, time: fmtUTC(ts) || String(cell(r, map, "time") || ""), symbol: sym || "—", side: side,
         pnl: pnl || 0, isClose: pnl != null && Math.abs(pnl) > EPS,
-        fee: feeCash, funding: fund || 0, risk: risk != null && risk > 0 ? risk : null, seq: idx, src: "trades"
+        fee: feeCash, funding: fund || 0, risk: risk != null && risk > 0 ? risk : null, seq: idx, src: "trades", liq: rowLiquidated(r, map)
       });
     });
     out.ok = true;
@@ -347,7 +359,7 @@
       f.ledger.forEach(function (e) {
         if (e.kind === "pnl") {
           if (!useLedgerPnlFor(f)) return;
-          events.push({ ts: e.ts, time: e.time, symbol: e.symbol || "—", side: e.side || "unknown", pnl: e.amount, isClose: true, fee: 0, funding: 0, risk: null, seq: e.seq, src: "ledger" });
+          events.push({ ts: e.ts, time: e.time, symbol: e.symbol || "—", side: e.side || "unknown", pnl: e.amount, isClose: true, fee: 0, funding: 0, risk: null, seq: e.seq, src: "ledger" , liq: !!e.liq });
         } else if (e.kind === "fee") {
           var st = sameExTrades(f);
           if (st.length && st.some(function (t) { return t.trades.some(function (x) { return Math.abs(x.fee) > EPS; }); })) return;
@@ -468,6 +480,130 @@
     return s;
   }
 
+  // ---------- Loss Leak Mirror (亏损照妖镜) + discipline what-if ----------
+  var MIRROR_DEFAULTS = { revengeMinutes: 30, maxTradesPerDay: 6, oversizeRMult: 1.5, oversizeMedianMult: 2.5 };
+  function posNum(v, d) { var n = Number(v); return v != null && v !== "" && isFinite(n) && n > 0 ? n : d; }
+
+  /*
+   * lossLeakMirror(events, opts)
+   * opts: { oneR, revengeMinutes=30, maxTradesPerDay=6, oversizeRMult=1.5, oversizeMedianMult=2.5,
+   *         include: { oversized: true, revenge: true, overtrading: true } }
+   * Per closed record: net = realized PnL + fee + funding booked on that closing record.
+   * Leak 2 oversized/liquidation: net < 0 and (row flagged liquidation/ADL, or |net| > mult × 1R when 1R set,
+   *                               or |net| > mult × median losing close when no 1R).
+   * Leak 3 revenge re-entry:      the immediately preceding close (chronological) was a net loss, this close is a
+   *                               net loss, and this close happened within revengeMinutes of that previous close.
+   * Leak 4 overtrading:           within one UTC calendar day, closes beyond the first maxTradesPerDay closes that are net losses.
+   * Category impacts are independent; the combined discipline curve removes the UNION (each record once).
+   */
+  function lossLeakMirror(events, opts) {
+    opts = opts || {};
+    events = events || [];
+    var oneR = posNum(opts.oneR, null);
+    var revengeMinutes = posNum(opts.revengeMinutes, MIRROR_DEFAULTS.revengeMinutes);
+    var maxTradesPerDay = Math.max(1, Math.floor(posNum(opts.maxTradesPerDay, MIRROR_DEFAULTS.maxTradesPerDay)));
+    var oversizeRMult = posNum(opts.oversizeRMult, MIRROR_DEFAULTS.oversizeRMult);
+    var oversizeMedianMult = posNum(opts.oversizeMedianMult, MIRROR_DEFAULTS.oversizeMedianMult);
+    var inc = Object.assign({ oversized: true, revenge: true, overtrading: true }, opts.include || {});
+
+    var gross = 0, fees = 0, funding = 0, gp = 0, gl = 0;
+    events.forEach(function (e) { gross += e.pnl; fees += e.fee; funding += e.funding; });
+    var closes = [];
+    events.forEach(function (e, i) {
+      if (!e.isClose) return;
+      var net = e.pnl + e.fee + e.funding;
+      if (e.pnl > EPS) gp += e.pnl; else if (e.pnl < -EPS) gl += e.pnl;
+      closes.push({ ei: i, n: closes.length + 1, ts: e.ts, time: e.time || fmtUTC(e.ts), symbol: e.symbol, side: e.side || "unknown", pnl: e.pnl, net: net, liq: !!e.liq, loss: net < -EPS, tags: [] });
+    });
+    var actualNet = gross + fees + funding;
+    var feeDrag = -(fees + funding);
+
+    var lossAbs = closes.filter(function (c) { return c.loss; }).map(function (c) { return -c.net; }).sort(function (a, b) { return a - b; });
+    var medianLoss = null;
+    if (lossAbs.length) {
+      var m = Math.floor(lossAbs.length / 2);
+      medianLoss = lossAbs.length % 2 ? lossAbs[m] : (lossAbs[m - 1] + lossAbs[m]) / 2;
+    }
+    var basis, threshold;
+    if (oneR) { basis = "oneR"; threshold = oversizeRMult * oneR; }
+    else { basis = "median"; threshold = medianLoss != null ? oversizeMedianMult * medianLoss : null; }
+
+    closes.forEach(function (c) {
+      if (!c.loss) return;
+      if (c.liq || (threshold != null && -c.net > threshold + EPS)) c.tags.push("oversized");
+    });
+    for (var k = 1; k < closes.length; k++) {
+      var prev = closes[k - 1], cur = closes[k];
+      if (!prev.loss || !cur.loss || prev.ts == null || cur.ts == null) continue;
+      var dt = cur.ts - prev.ts;
+      if (dt >= 0 && dt <= revengeMinutes * 60000) { cur.tags.push("revenge"); cur.revengeAfterMin = dt / 60000; }
+    }
+    var byDay = {};
+    closes.forEach(function (c) {
+      if (c.ts == null) return;
+      var d = fmtUTC(c.ts).slice(0, 10);
+      (byDay[d] = byDay[d] || []).push(c);
+    });
+    var overDays = [];
+    Object.keys(byDay).sort().forEach(function (d) {
+      var arr = byDay[d];
+      if (arr.length <= maxTradesPerDay) return;
+      var ex = arr.slice(maxTradesPerDay), exLoss = 0, exLossN = 0;
+      ex.forEach(function (c) { c.dayIndex = arr.indexOf(c) + 1; if (c.loss) { c.tags.push("overtrading"); exLoss += -c.net; exLossN++; } });
+      overDays.push({ day: d, closes: arr.length, excess: ex.length, excessLosers: exLossN, excessLoss: exLoss });
+    });
+
+    function cat(tag) {
+      var hit = closes.filter(function (c) { return c.tags.indexOf(tag) >= 0; });
+      var sum = hit.reduce(function (a, c) { return a + c.net; }, 0);
+      return { count: hit.length, net: sum, impact: -sum, trades: hit };
+    }
+    var cats = {
+      costs: { fees: fees, funding: funding, total: fees + funding, drag: feeDrag, shareOfGrossProfit: gp > EPS ? feeDrag / gp : null, shareOfGrossLoss: gl < -EPS ? feeDrag / -gl : null },
+      oversized: cat("oversized"), revenge: cat("revenge"), overtrading: cat("overtrading")
+    };
+    cats.oversized.liquidations = cats.oversized.trades.filter(function (c) { return c.liq; }).length;
+
+    var union = closes.filter(function (c) {
+      return (inc.oversized && c.tags.indexOf("oversized") >= 0) || (inc.revenge && c.tags.indexOf("revenge") >= 0) || (inc.overtrading && c.tags.indexOf("overtrading") >= 0);
+    });
+    var unionSet = {};
+    union.forEach(function (c) { unionSet[c.ei] = 1; });
+    var unionNet = union.reduce(function (a, c) { return a + c.net; }, 0);
+    var removedGross = union.reduce(function (a, c) { return a + c.pnl; }, 0);
+    var disciplineNet = actualNet - unionNet;
+    var saved = disciplineNet - actualNet;
+
+    // Curves aligned on event index. Actual = cumulative net; discipline = same, skipping removed closes.
+    var curve = [], ca = 0, cd = 0;
+    curve.push({ i: 0, ts: events.length ? events[0].ts : null, actual: 0, discipline: 0 });
+    events.forEach(function (e, i) {
+      var v = e.pnl + e.fee + e.funding;
+      ca += v;
+      if (!unionSet[i]) cd += v;
+      curve.push({ i: i + 1, ts: e.ts, actual: ca, discipline: cd, removed: !!unionSet[i] });
+    });
+
+    var flagged = closes.filter(function (c) { return c.tags.length > 0; });
+    var overlap = flagged.filter(function (c) { return c.tags.length > 1; }).length;
+    var leakList = [
+      { key: "costs", amount: Math.max(0, feeDrag) },
+      { key: "oversized", amount: cats.oversized.impact },
+      { key: "revenge", amount: cats.revenge.impact },
+      { key: "overtrading", amount: cats.overtrading.impact }
+    ].sort(function (a, b) { return b.amount - a.amount; });
+    var biggest = leakList[0].amount > EPS ? leakList[0] : null;
+
+    return {
+      params: { oneR: oneR, revengeMinutes: revengeMinutes, maxTradesPerDay: maxTradesPerDay, oversizeRMult: oversizeRMult, oversizeMedianMult: oversizeMedianMult },
+      include: inc, basis: basis, threshold: threshold, medianLoss: medianLoss,
+      closes: closes.length, actualNet: actualNet, disciplineNet: disciplineNet, saved: saved,
+      removedCount: union.length, removedNet: unionNet, removedGross: removedGross,
+      categories: cats, flagged: flagged, union: union, overlap: overlap, overDays: overDays,
+      curve: curve, biggest: biggest, leakRanking: leakList
+    };
+  }
+
   // ---------- exports ----------
   function csvEscape(v) {
     var s = v == null ? "" : String(v);
@@ -572,8 +708,74 @@
     s.bySide.forEach(function (r) {
       out.push("| " + L[r.side] + " | " + r.trades + " | " + pct(r.winRate) + " | " + signed(r.gross) + " | " + signed(r.fees) + " | " + signed(r.net) + " |");
     });
+    if (meta.mirror) out.push("", mirrorMarkdown(meta.mirror, meta.lang).join("\n"));
     out.push("", L.foot, "");
     return out.join("\n");
+  }
+
+  var MDL = {
+    en: {
+      title: "## Loss Leak Mirror & discipline what-if",
+      rules: "Rules", rOver: "Oversized / liquidation: net loss beyond {t} U ({b}) or a row marked liquidation / ADL",
+      bR: "{m} × 1R {r} U", bM: "{m} × median losing close {med} U", bNone: "liquidation tags only",
+      rRev: "Revenge re-entry: a net-losing close within {n} min after a net-losing close",
+      rOt: "Overtrading: net-losing closes beyond the first {m} closes of the same UTC day",
+      cat: "Leak", cnt: "Records", impact: "Independent impact (U)",
+      costs: "Fees + funding drag (friction cost, not removed)", oversized: "Oversized loss / liquidation", revenge: "Revenge re-entry", overtrading: "Overtrading",
+      costsShare: "Fees + funding drag {d} U = {gp} of gross profit, {gl} of gross loss.",
+      sim: "What-if selection", actual: "Actual net PnL", disc: "Discipline net PnL", saved: "Saved by discipline",
+      removed: "Removed records (union, each counted once)", overlap: "Records with more than one tag",
+      list: "### Flagged records", time: "Time (UTC)", sym: "Symbol", side: "Side", netL: "Net", tags: "Tags", none: "No rule-breaking records detected.",
+      note: "_Behavioural rules are heuristics on closing records; the discipline curve is a what-if, not a promise. Each record is removed at most once._",
+      long: "Long", short: "Short", unknown: "Unknown"
+    },
+    zh: {
+      title: "## 合约亏损照妖镜归因 & 纪律挽损测算",
+      rules: "判定口径", rOver: "超损 / 疑似强平：单笔净亏超过 {t} U（{b}），或原始记录含强平 / 爆仓 / ADL 标记",
+      bR: "{m} × 1R 基准 {r} U", bM: "{m} × 中位亏损额 {med} U", bNone: "仅按强平标记",
+      rRev: "上头重入：亏损平仓后 {n} 分钟内再次平仓且仍为净亏",
+      rOt: "过度交易：同一 UTC 自然日第 {m} 笔之后的超额平仓中的净亏单",
+      cat: "漏洞", cnt: "笔数", impact: "独立影响（U）",
+      costs: "手续费 + 资金费失血（摩擦成本，不剔除）", oversized: "超损 / 疑似强平", revenge: "上头重入 / 报复性开单", overtrading: "单日过度交易",
+      costsShare: "手续费 + 资金费共失血 {d} U，占毛盈利 {gp}，占总亏损 {gl}。",
+      sim: "纪律模拟勾选", actual: "实际净盈亏", disc: "纪律净盈亏", saved: "按纪律可少亏 / 多赚",
+      removed: "剔除笔数（并集去重，每笔只扣一次）", overlap: "同时命中多个标签的笔数",
+      list: "### 违规明细", time: "时间（UTC）", sym: "币种", side: "方向", netL: "净亏", tags: "违规标签", none: "未检测到违规记录。",
+      note: "_行为类规则为基于平仓记录的启发式判定；纪律曲线为「假如按纪律执行」测算，并非承诺收益。同一笔记录最多只剔除一次。_",
+      long: "多", short: "空", unknown: "未知"
+    }
+  };
+  function tpl(s, v) { Object.keys(v).forEach(function (k) { s = s.split("{" + k + "}").join(String(v[k])); }); return s; }
+  function mirrorMarkdown(mr, lang) {
+    var L = MDL[lang === "zh" ? "zh" : "en"], P = mr.params, out = [];
+    var basisTxt = mr.basis === "oneR" ? tpl(L.bR, { m: P.oversizeRMult, r: f2(P.oneR) }) : (mr.threshold != null ? tpl(L.bM, { m: P.oversizeMedianMult, med: f2(mr.medianLoss) }) : L.bNone);
+    out.push(L.title, "");
+    out.push("- " + L.rules + ":");
+    out.push("  - " + tpl(L.rOver, { t: mr.threshold != null ? f2(mr.threshold) : "—", b: basisTxt }));
+    out.push("  - " + tpl(L.rRev, { n: P.revengeMinutes }));
+    out.push("  - " + tpl(L.rOt, { m: P.maxTradesPerDay }));
+    out.push("", "| " + L.cat + " | " + L.cnt + " | " + L.impact + " |", "|---|---:|---:|");
+    var C = mr.categories;
+    out.push("| " + L.costs + " | — | " + f2(C.costs.drag) + " |");
+    ["oversized", "revenge", "overtrading"].forEach(function (k) { out.push("| " + L[k] + " | " + C[k].count + " | " + f2(C[k].impact) + " |"); });
+    out.push("", "- " + tpl(L.costsShare, { d: f2(C.costs.drag), gp: pct(C.costs.shareOfGrossProfit), gl: pct(C.costs.shareOfGrossLoss) }));
+    var sel = ["oversized", "revenge", "overtrading"].filter(function (k) { return mr.include[k]; }).map(function (k) { return L[k]; });
+    out.push("- " + L.sim + ": " + (sel.length ? sel.join(" + ") : "—"));
+    out.push("- " + L.actual + ": " + signed(mr.actualNet) + " U");
+    out.push("- " + L.disc + ": " + signed(mr.disciplineNet) + " U");
+    out.push("- **" + L.saved + ": " + signed(mr.saved) + " U**");
+    out.push("- " + L.removed + ": " + mr.removedCount);
+    out.push("- " + L.overlap + ": " + mr.overlap);
+    out.push("", L.list, "");
+    if (!mr.flagged.length) out.push(L.none);
+    else {
+      out.push("| " + L.time + " | " + L.sym + " | " + L.side + " | " + L.netL + " | " + L.tags + " |", "|---|---|---|---:|---|");
+      mr.flagged.forEach(function (c) {
+        out.push("| " + c.time + " | " + c.symbol + " | " + (L[c.side] || c.side) + " | " + signed(c.net) + " | " + c.tags.map(function (t) { return L[t]; }).join(", ") + " |");
+      });
+    }
+    out.push("", L.note);
+    return out;
   }
 
   // ---------- sample dataset (illustrative, deterministic) ----------
@@ -623,6 +825,46 @@
         okx.push([bid++, "", "资金费", "173", fmtUTC(tClose - 600000), f.toFixed(8), "0", "0", "USDT", "SWAP", S[2]].join(","));
       }
     }
+    // Scenario rows (still illustrative sample data): a few revenge re-entries after losses, one
+    // liquidation-tagged oversized loss, and one overtraded UTC day. Appended after the base series.
+    (function () {
+      var D = Date.UTC(2026, 10, 13, 0, 0, 0), H = 3600000, Mi = 60000;
+      var scen = [
+        // [exchange, symbol idx, long, openOffsetMin, closeOffsetMin, pnl, liquidation]
+        ["bn", 1, true, 30, 60, -18.4, false],
+        ["bn", 1, false, 68, 82, -15.2, false],      // revenge: 22 min after a loss
+        ["bn", 3, true, 90, 97, -12.6, false],       // revenge: 15 min after a loss
+        ["okx", 2, true, 200, 215, -57.3, true],     // liquidation-tagged oversized loss
+        ["okx", 2, false, 226, 236, -21.8, false],   // revenge: 21 min after the liquidation
+        ["bn", 4, false, 420, 450, 14.1, false],
+        ["bn", 4, true, 120, 150, 6.2, false],
+        ["bn", 0, true, 330, 380, 9.4, false],
+        ["bn", 3, false, 470, 520, -8.1, false],
+        ["bn", 2, true, 540, 570, -16.9, false],     // 7th close of the day (overtrading)
+        ["bn", 0, false, 585, 600, -11.3, false],    // 8th close, revenge + overtrading
+        ["bn", 1, true, 640, 700, 7.7, false]        // 9th close, winner (not a leak)
+      ];
+      scen.forEach(function (x) {
+        var S = syms[x[1]], long = x[2], pnl = x[5];
+        var notional = Math.abs(pnl) * (x[6] ? 12 : 40) + 300;
+        var move = pnl / notional;
+        var qty = notional / S[1];
+        var feeRate = 0.0005;
+        var openFee = notional * feeRate, closeFee = notional * (1 + move) * feeRate;
+        var tOpen = D + x[3] * Mi, tClose = D + x[4] * Mi;
+        var px = function (v) { return v >= 100 ? v.toFixed(2) : v.toFixed(5); };
+        if (x[0] === "bn") {
+          var ps = long ? "LONG" : "SHORT";
+          bn.push(["10000001", fmtUTC(tOpen), S[0], long ? "BUY" : "SELL", ps, px(S[1]), qty.toFixed(3), notional.toFixed(4), openFee.toFixed(8), "USDT", "0.00000000", "true", "false", tid++, oid++].join(","));
+          bn.push(["10000001", fmtUTC(tClose), S[0], long ? "SELL" : "BUY", ps, px(S[1] * (1 + (long ? move : -move))), qty.toFixed(3), (notional * (1 + move)).toFixed(4), closeFee.toFixed(8), "USDT", pnl.toFixed(8), "false", "true", tid++, oid++].join(","));
+        } else {
+          okx.push([bid++, oid++, "交易", long ? "3" : "4", fmtUTC(tOpen), (-openFee).toFixed(8), "0", (-openFee).toFixed(8), "USDT", "SWAP", S[2]].join(","));
+          // OKX marks forced closes with the liquidation bill sub-types (104 = 强平平多, 105 = 强平平空)
+          var st = x[6] ? (long ? "104" : "105") : (long ? "5" : "6");
+          okx.push([bid++, oid++, x[6] ? "强平" : "交易", st, fmtUTC(tClose), (pnl - closeFee).toFixed(8), pnl.toFixed(8), (-closeFee).toFixed(8), "USDT", "SWAP", S[2]].join(","));
+        }
+      });
+    })();
     return [
       { name: "sample_binance_futures_trade_history.csv", text: bn.join("\n") + "\n" },
       { name: "sample_okx_bills_zh.csv", text: okx.join("\n") + "\n" }
@@ -633,7 +875,7 @@
     decodeBytes: decodeBytes, parseCSV: parseCSV, detectDelimiter: detectDelimiter, normHeader: normHeader,
     parseNum: parseNum, parseTime: parseTime, fmtUTC: fmtUTC, autoMap: autoMap, inspect: inspect,
     parseFile: parseFile, mergeFiles: mergeFiles, computeStats: computeStats,
-    cleanedCSV: cleanedCSV, markdownReport: markdownReport, sampleFiles: sampleFiles,
+    cleanedCSV: cleanedCSV, markdownReport: markdownReport, sampleFiles: sampleFiles, lossLeakMirror: lossLeakMirror, MIRROR_DEFAULTS: MIRROR_DEFAULTS,
     inferDirection: inferDirection, classifyLedgerType: classifyLedgerType, FIELDS: FIELDS
   };
 });

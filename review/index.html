@@ -122,10 +122,40 @@ details code{color:var(--text);background:var(--bg2);padding:1px 5px;border-radi
 .note{margin-top:26px;font-size:14px;color:var(--muted);border-left:3px solid var(--warn);padding-left:14px}
 footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Loss Leak Mirror */
+.mtune{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-top:6px}
+.mtune .field input{width:130px;padding:8px 10px}
+.mbasis{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.leaks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.leak{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;position:relative}
+.leak.big{border-color:rgba(248,113,113,.6);box-shadow:0 0 0 1px rgba(248,113,113,.25) inset}
+.leak .k{font-size:12.5px;color:var(--muted);display:block;margin-bottom:4px}
+.leak .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--bad);word-break:break-word}
+.leak .v.zero{color:var(--muted)}
+.leak .s{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+.leak .badge{position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;color:#fecaca;border:1px solid rgba(248,113,113,.55);background:rgba(248,113,113,.12)}
+.sim{margin-top:18px;border:1px solid rgba(52,211,153,.4);border-radius:14px;background:linear-gradient(180deg,rgba(52,211,153,.07),rgba(15,21,34,.4));padding:16px 18px}
+.sim h3,.viol h3{margin:0 0 6px;font-size:16px}
+.checks{display:flex;flex-wrap:wrap;gap:10px 18px;margin:8px 0 12px}
+.checks label{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-size:14px;font-weight:600;cursor:pointer}
+.checks input{width:17px;height:17px;accent-color:#34d399}
+.simgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.simgrid .kpi.hero{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.1)}
+.simgrid .kpi.hero .v{font-size:30px;color:var(--accent)}
+.simnote{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.viol{margin-top:18px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin:1px 3px 1px 0;border:1px solid var(--line)}
+.tag.oversized{color:#fecaca;border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.12)}
+.tag.revenge{color:#fde68a;border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.12)}
+.tag.overtrading{color:#ddd6fe;border-color:rgba(167,139,250,.55);background:rgba(167,139,250,.12)}
+.tag.liq{color:#fda4af;border-color:rgba(244,63,94,.6);background:rgba(244,63,94,.12)}
+.tag.kept{opacity:.45}
+#violTable td.tags{text-align:right}
 [hidden]{display:none!important}
-@media (max-width:960px){.kpis,.rkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.mapgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:960px){.leaks{grid-template-columns:repeat(2,minmax(0,1fr))}.simgrid{grid-template-columns:1fr}.kpis,.rkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.mapgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){.links a.hide-sm{display:none}.navright{gap:12px}}
-@media (max-width:520px){.kpis,.rkpis{grid-template-columns:1fr 1fr}.card{padding:16px}.wrap{padding:0 14px}.links{gap:12px}.brand{font-size:16px}.kpi .v{font-size:19px}.mapgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.leaks{grid-template-columns:1fr 1fr}.simgrid .kpi.hero .v{font-size:25px}.mtune .field input{width:110px}.kpis,.rkpis{grid-template-columns:1fr 1fr}.card{padding:16px}.wrap{padding:0 14px}.links{gap:12px}.brand{font-size:16px}.kpi .v{font-size:19px}.mapgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){nav{gap:8px}.navright{gap:8px}.links{gap:8px;font-size:13px}.brand{font-size:15px;gap:7px}.langsw button{padding:4px 8px}.brandtxt{display:none}}
 </style>
 </head>
@@ -220,9 +250,63 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
           </div>
         </section>
 
+
+        <section class="card" aria-labelledby="mirTitle" id="mirrorCard">
+          <div class="reshead">
+            <div>
+              <h2 id="mirTitle" data-i18n="mir.title">4 · Loss Leak Mirror &amp; discipline what-if</h2>
+              <p class="h2sub" style="margin:0" data-i18n="mir.sub">Transparent, adjustable rules split your losses into four leaks, then simulate what your net PnL would have been without the rule-breaking trades.</p>
+            </div>
+            <button type="button" class="btn primary" id="expPng" data-i18n="btn.png">Export comparison card PNG</button>
+          </div>
+          <div class="mtune">
+            <div class="field"><label for="mRev" data-i18n="mir.rev">Revenge window (minutes)</label><input type="number" id="mRev" min="1" step="1" value="30"></div>
+            <div class="field"><label for="mDay" data-i18n="mir.day">Max closes per UTC day</label><input type="number" id="mDay" min="1" step="1" value="6"></div>
+            <div class="field"><label for="mMultR" data-i18n="mir.multR">Oversized if net loss &gt; × 1R</label><input type="number" id="mMultR" min="0.1" step="0.1" value="1.5"></div>
+            <div class="field"><label for="mMultM" data-i18n="mir.multM">No 1R: oversized if net loss &gt; × median loss</label><input type="number" id="mMultM" min="0.1" step="0.1" value="2.5"></div>
+          </div>
+          <p class="mbasis" id="mBasis"></p>
+          <div class="leaks" id="leaks"></div>
+          <div class="sim">
+            <h3 data-i18n="sim.title">What-if discipline simulator</h3>
+            <p class="h2sub" style="margin:0" data-i18n="sim.sub">Tick the leaks you would have avoided. Each trade is removed at most once, even if it breaks several rules.</p>
+            <div class="checks">
+              <label><input type="checkbox" id="incOver" checked><span data-i18n="leak.oversized">Oversized loss / liquidation</span></label>
+              <label><input type="checkbox" id="incRev" checked><span data-i18n="leak.revenge">Revenge re-entry</span></label>
+              <label><input type="checkbox" id="incOt" checked><span data-i18n="leak.overtrading">Overtrading</span></label>
+            </div>
+            <div class="simgrid" id="simGrid"></div>
+            <p class="simnote" data-i18n="sim.note">Behavioural rules are heuristics on closing records. Net per close = realized PnL + fee + funding booked on that closing record. The discipline curve is a what-if, not a promise.</p>
+          </div>
+          <div style="margin-top:18px">
+            <h3 style="margin:0 0 4px;font-size:16px" data-i18n="cmp.title">Actual equity vs discipline equity</h3>
+            <div class="chartbox" id="mirrorChart"></div>
+            <div class="legend">
+              <span><i style="background:#f87171"></i><span data-i18n="cmp.actual">Actual net equity</span></span>
+              <span><i style="background:#34d399"></i><span data-i18n="cmp.disc">Discipline net equity</span></span>
+              <span><i style="background:#34d399;height:8px;opacity:.35"></i><span data-i18n="cmp.gap">Discipline savings gap</span></span>
+            </div>
+          </div>
+          <div class="viol">
+            <h3 data-i18n="viol.title">Flagged records</h3>
+            <div class="table-wrap">
+              <table id="violTable">
+                <thead><tr>
+                  <th data-i18n="viol.time">Time (UTC)</th>
+                  <th data-i18n="th.symbol">Symbol</th>
+                  <th data-i18n="th.side">Side</th>
+                  <th data-i18n="viol.net">Net (U)</th>
+                  <th data-i18n="viol.tags">Rule tags</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="muted small" id="violEmpty" style="margin:8px 0 0" hidden data-i18n="viol.none">No rule-breaking records detected with the current thresholds.</p>
+          </div>
+        </section>
         <div class="two">
           <section class="card" aria-labelledby="symTitle">
-            <h2 id="symTitle" data-i18n="sym.title">4 · By symbol</h2>
+            <h2 id="symTitle" data-i18n="sym.title">5 · By symbol</h2>
             <p class="h2sub" data-i18n="sym.sub">Click a column header to sort.</p>
             <div class="table-wrap">
               <table id="symTable">
@@ -239,7 +323,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
             </div>
           </section>
           <section class="card" aria-labelledby="sideTitle">
-            <h2 id="sideTitle" data-i18n="side.title">5 · Long vs short</h2>
+            <h2 id="sideTitle" data-i18n="side.title">6 · Long vs short</h2>
             <p class="h2sub" data-i18n="side.sub">Closed trades by position direction.</p>
             <div class="table-wrap">
               <table id="sideTable">
@@ -272,6 +356,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
           <li data-i18n="fm.9">Binance Transaction History: REALIZED_PNL, COMMISSION and FUNDING_FEE rows are classified by type. If a Binance trade history with fees is loaded too, the ledger's realized PnL and commissions are skipped to avoid double counting, while funding fees are kept.</li>
           <li data-i18n="fm.10">Fees charged in a non-stablecoin asset (e.g. BNB fee discount) are excluded from USDT totals and reported as a warning. Timestamps without a time zone are read as UTC, as exported by the exchanges.</li>
           <li data-i18n="fm.11">If headers are not recognized, use the column-mapping panel on the file card to assign time, symbol, side, PnL, fee, funding and type columns, then preview the first rows.</li>
+          <li data-i18n="fm.12">Loss Leak Mirror: oversized = net-losing close beyond the threshold (× 1R when a 1R baseline is set, otherwise × median losing close) or marked liquidation / ADL; revenge = net-losing close within N minutes after a net-losing close; overtrading = net-losing closes beyond the first M closes of the same UTC day. Category impacts are independent; the discipline result removes the union, each record once. Fees and funding are shown separately and never removed.</li>
         </ul>
       </details>
 
