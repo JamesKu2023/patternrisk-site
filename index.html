@@ -13,8 +13,8 @@
 <style>
 :root{--bg:#0b0f17;--bg2:#0f1522;--card:#131a29;--line:#1f2a3d;--text:#e6edf6;--muted:#9aa8bd;--accent:#34d399;--accent2:#60a5fa;--warn:#fbbf24;--max:1080px}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--accent2);text-decoration:none}
 a:hover{text-decoration:underline}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
@@ -36,7 +36,7 @@ h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-b
 .btn:hover{text-decoration:none}
 .btn.primary{background:var(--accent);color:#062015;border-color:var(--accent)}
 .btn.ghost{color:var(--text);background:var(--card)}
-section{padding:72px 0;border-top:1px solid var(--line)}
+section{padding:72px 0;border-top:1px solid var(--line);scroll-margin-top:88px}
 h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 12px;letter-spacing:-.015em}
 .sub{color:var(--muted);max-width:720px;margin:0 0 36px}
 .grid{display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}
@@ -64,12 +64,32 @@ h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 12px;letter-spacing:-.015em}
 footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer .ft-privacy{flex-basis:100%;font-size:13px;opacity:.85}
+.demo-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.demo-toggle{display:flex;flex-wrap:wrap;gap:8px}
+.demo-toggle button{font:inherit;cursor:pointer;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);font-weight:700;font-size:13.5px}
+.demo-toggle button.on[data-template="hs-top"]{background:rgba(248,113,113,.14);border-color:#f87171;color:#f87171}
+.demo-toggle button.on[data-template="ihs-bottom"]{background:rgba(52,211,153,.15);border-color:var(--accent);color:var(--accent)}
+.demo-meta{font-size:13px;color:var(--muted)}
+.demo-shell{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.pr-ohlc{min-height:1.5em;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);margin:0 0 8px}
+.pr-ohlc .up{color:var(--accent)}
+.pr-ohlc .dn{color:#f87171}
+#pr-chart{width:100%;height:440px;border-radius:10px;overflow:hidden;background:var(--bg2)}
+.pr-hint{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.pr-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.pr-leg{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.pr-leg i{width:10px;height:10px;border-radius:99px;flex:0 0 auto}
+.pr-leg span{color:var(--muted);font-size:13px;flex:1;min-width:0}
+.pr-leg b{font-variant-numeric:tabular-nums;font-size:13px}
+.pr-leg.buf{grid-column:1 / -1}
+.demo-attr{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+.demo-attr a{color:var(--accent2)}
 .navright{display:flex;align-items:center;gap:18px}
 .langsw{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:2px;flex:0 0 auto}
 .langsw button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;line-height:1.4}
 .langsw button[aria-pressed="true"]{background:var(--accent);color:#062015}
 .langsw .sep{color:var(--line);font-size:12px}
-@media (max-width:860px){.grid,.grid-2,.contact{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.scores{grid-template-columns:repeat(2,1fr)}.links a.hide-sm{display:none}.navright{gap:10px}.wrap{padding:0 14px}}
+@media (max-width:860px){.grid,.grid-2,.contact{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.scores{grid-template-columns:repeat(2,1fr)}.links a.hide-sm{display:none}.navright{gap:10px}.wrap{padding:0 14px}.pr-legend{grid-template-columns:1fr}#pr-chart{height:360px}}
 /* Mobile header: row 1 = brand + language toggle, row 2 = nav links; nav labels never break mid-word */
 @media (max-width:640px){
 header nav{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand lang" "links links";align-items:center;height:auto;gap:2px 12px;padding:10px 0 8px}
@@ -80,6 +100,8 @@ header .langsw button,header .langsw .sep{white-space:nowrap}
 header .links{grid-area:links;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px 22px;padding-top:6px;border-top:1px solid var(--line);margin-top:6px}
 header .links a{white-space:nowrap;flex:0 0 auto}
 header .brandtxt{display:inline}
+html{scroll-padding-top:118px}
+section{scroll-margin-top:118px}
 }
 </style>
 </head>
@@ -91,6 +113,7 @@ header .brandtxt{display:inline}
       <div class="navright">
       <div class="links">
         <a class="hide-sm" href="#architecture" data-i18n="nav.arch">Architecture</a>
+        <a href="#demo" data-i18n="nav.demo">Chart Demo</a>
         <a class="hide-sm" href="#risk" data-i18n="nav.risk">Risk Discipline</a>
         <a class="hide-sm" href="#tools" data-i18n="nav.tools">Free Tools</a>
         <a href="/calculator/" data-i18n="nav.calc">Calculator</a>
@@ -111,6 +134,7 @@ header .brandtxt{display:inline}
       <p class="lead" data-i18n="hero.lead">PatternRisk detects mirrored head-and-shoulders top and inverse head-and-shoulders structures across Binance and OKX perpetual futures on the 15-minute, 1-hour and 4-hour timeframes, scores each setup on four dimensions, and pairs every signal with deterministic, hard-coded risk rules.</p>
       <div class="cta">
         <a class="btn primary" href="mailto:founder@patternrisk.xyz" data-i18n="cta.early">Request early access</a>
+        <a class="btn ghost" href="#demo" data-i18n="cta.demo">View chart demo</a>
         <a class="btn ghost" href="/calculator/" data-i18n="cta.calc">Try Risk Calculator</a>
         <a class="btn ghost" href="/review/" data-i18n="cta.rev">Try CSV Trade Review</a>
       </div>
@@ -183,6 +207,28 @@ header .brandtxt{display:inline}
     </div>
   </section>
 
+  <section id="demo">
+    <div class="wrap">
+      <h2 data-i18n="demo.h2">Market structure &amp; risk demo</h2>
+      <p class="sub" data-i18n="demo.sub">Interactive candlesticks on synthetic DEMO-PERP data. Switch the two classic educational templates and inspect the neckline entry, native stop with a ≥ 1.25× liquidation buffer, and staged take-profit. Pan, zoom, and hover for OHLC — nothing is loaded from an exchange API.</p>
+      <div class="demo-shell" id="chart-demo">
+        <div class="demo-toolbar">
+          <div class="demo-toggle" role="group" aria-label="Pattern template">
+            <button type="button" data-template="hs-top" aria-pressed="true" class="on" data-i18n="demo.hs">Head &amp; Shoulders Top (Short)</button>
+            <button type="button" data-template="ihs-bottom" aria-pressed="false" data-i18n="demo.ihs">Inverse Head &amp; Shoulders (Long)</button>
+          </div>
+          <div class="demo-meta" data-i18n="demo.meta">DEMO-PERP · 1H · synthetic educational data</div>
+        </div>
+        <div class="pr-ohlc" id="pr-ohlc">Hover the chart to inspect OHLC</div>
+        <div id="pr-chart" role="img" aria-label="Interactive candlestick chart"></div>
+        <p class="pr-hint" id="pr-chart-hint">Drag to pan · scroll or pinch to zoom · hover for OHLC</p>
+        <div class="pr-legend" id="pr-legend"></div>
+        <p class="demo-attr"><span data-i18n="demo.attr">Chart engine:</span> <a href="https://www.tradingview.com/lightweight-charts/" rel="noopener" target="_blank">TradingView Lightweight Charts™</a> · <span data-i18n="demo.local">Library files are self-hosted; candles are generated in your browser.</span></p>
+      </div>
+      <p class="note" data-i18n="demo.note">This module is an educational illustration of PatternRisk structure and risk labels. Prices, volume and fills are synthetic. It is not a live signal, not a backtest, and not investment advice.</p>
+    </div>
+  </section>
+
   <section id="risk">
     <div class="wrap">
       <h2 data-i18n="risk.h2">Hard risk discipline</h2>
@@ -244,16 +290,22 @@ header .brandtxt{display:inline}
       "tool.rev.p": "Load Binance or OKX futures CSV exports and review win rate, profit factor, fee & funding drag, net PnL, drawdown, R-multiples and the equity curve. All parsing runs in your browser — zero upload.",
       "tool.rev.link": "Open the trade review →",
       "title": "PatternRisk — Algorithmic Market Structure Scanner & Perpetual Futures Risk Engine",
-      "nav.arch": "Architecture", "nav.risk": "Risk Discipline", "nav.tools": "Free Tools", "nav.calc": "Calculator", "nav.rev": "Trade Review", "nav.contact": "Contact",
+      "nav.arch": "Architecture", "nav.demo": "Chart Demo", "nav.risk": "Risk Discipline", "nav.tools": "Free Tools", "nav.calc": "Calculator", "nav.rev": "Trade Review", "nav.contact": "Contact",
       "hero.eyebrow": "Crypto perpetual futures · Market structure",
       "hero.sub": "Algorithmic Market Structure Scanner & Perpetual Futures Risk Engine",
       "hero.lead": "PatternRisk detects mirrored head-and-shoulders top and inverse head-and-shoulders structures across Binance and OKX perpetual futures on the 15-minute, 1-hour and 4-hour timeframes, scores each setup on four dimensions, and pairs every signal with deterministic, hard-coded risk rules.",
-      "cta.early": "Request early access", "cta.calc": "Try Risk Calculator", "cta.rev": "Try CSV Trade Review",
+      "cta.early": "Request early access", "cta.demo": "View chart demo", "cta.calc": "Try Risk Calculator", "cta.rev": "Try CSV Trade Review",
       "arch.h2": "Core architecture", "arch.sub": "Three components that work together: find the structure, enforce the risk, and review the outcome honestly.",
       "m1.tag": "Module 01", "m1.h3": "Pattern Scanner Engine", "m1.l1": "Multi-timeframe 15m / 1H / 4H detection", "m1.l2": "Mirrored head-and-shoulders top (short) and inverse head-and-shoulders (long)", "m1.l3": "Binance and OKX perpetual futures", "m1.l4": "Real-time chart rendering", "m1.l5": "Instant Telegram alert delivery",
       "m2.tag": "Module 02", "m2.h3": "Execution & Hard Risk Guard", "m2.l1": "Deterministic position sizing from a fixed maximum loss per trade, fees included", "m2.l2": "Isolated-margin native exchange stop-loss (<code>STOP_MARKET</code>)", "m2.l3": "40/60 pullback limit-entry discipline", "m2.l4": "Staged take-profit with breakeven trailing-stop automation",
       "m3.tag": "Module 03", "m3.h3": "Out-of-Sample Review Hub", "m3.l1": "Transparent post-trade attribution", "m3.l2": "Strategy journal with chart records", "m3.l3": "Periodic and recurring-mistake reviews", "m3.link": "Open the CSV trade review →",
       "score.h3": "Four-dimension automated scoring", "score.p": "Every detected structure is scored on four separate dimensions, so signal quality is visible at a glance before any entry decision.", "score.s1": "Structure", "score.s2": "Volume",
+      "demo.h2": "Market structure & risk demo",
+      "demo.sub": "Interactive candlesticks on synthetic DEMO-PERP data. Switch the two classic educational templates and inspect the neckline entry, native stop with a ≥ 1.25× liquidation buffer, and staged take-profit. Pan, zoom, and hover for OHLC — nothing is loaded from an exchange API.",
+      "demo.hs": "Head & Shoulders Top (Short)", "demo.ihs": "Inverse Head & Shoulders (Long)",
+      "demo.meta": "DEMO-PERP · 1H · synthetic educational data",
+      "demo.attr": "Chart engine:", "demo.local": "Library files are self-hosted; candles are generated in your browser.",
+      "demo.note": "This module is an educational illustration of PatternRisk structure and risk labels. Prices, volume and fills are synthetic. It is not a live signal, not a backtest, and not investment advice.",
       "risk.h2": "Hard risk discipline", "risk.sub": "Risk rules are deterministic and enforced by code, not left to discretion in the moment.",
       "r1.t": "Fixed maximum loss per trade", "r1.d": "Position size is computed from a fixed maximum loss, including estimated fees.",
       "r2.t": "Isolated margin only", "r2.d": "Positions use isolated margin so risk stays contained to the trade.",
@@ -277,16 +329,22 @@ header .brandtxt{display:inline}
       "tool.rev.p": "导入币安或欧易合约 CSV 导出文件，复盘胜率、盈亏比、手续费与资金费损耗、净盈亏、回撤、R 倍数与净值曲线。全部解析在浏览器本地完成，零上传。",
       "tool.rev.link": "打开复盘工作台 →",
       "title": "PatternRisk — 算法市场结构扫描与永续合约风控引擎",
-      "nav.arch": "核心架构", "nav.risk": "风控纪律", "nav.tools": "免费工具", "nav.calc": "计算器", "nav.rev": "复盘工作台", "nav.contact": "联系我们",
+      "nav.arch": "核心架构", "nav.demo": "图表演示", "nav.risk": "风控纪律", "nav.tools": "免费工具", "nav.calc": "计算器", "nav.rev": "复盘工作台", "nav.contact": "联系我们",
       "hero.eyebrow": "加密永续合约 · 市场结构",
       "hero.sub": "算法市场结构扫描与永续合约风控引擎",
       "hero.lead": "PatternRisk 在币安与欧易永续合约的 15 分钟、1 小时和 4 小时周期上识别互为镜像的头肩顶与倒头肩结构，从四个维度为每个形态评分，并为每个信号配套确定性的硬编码风控规则。",
-      "cta.early": "申请抢先体验", "cta.calc": "试用风控计算器", "cta.rev": "试用 CSV 复盘工作台",
+      "cta.early": "申请抢先体验", "cta.demo": "查看图表演示", "cta.calc": "试用风控计算器", "cta.rev": "试用 CSV 复盘工作台",
       "arch.h2": "核心架构", "arch.sub": "三个协同工作的模块：识别结构、执行风控、如实复盘结果。",
       "m1.tag": "模块 01", "m1.h3": "形态扫描引擎", "m1.l1": "15m / 1H / 4H 多周期识别", "m1.l2": "互为镜像的头肩顶（做空）与倒头肩（做多）", "m1.l3": "覆盖币安与欧易永续合约", "m1.l4": "实时绘制图表", "m1.l5": "Telegram 即时推送提醒",
       "m2.tag": "模块 02", "m2.h3": "执行与硬风控守卫", "m2.l1": "按单笔固定最大亏损确定性计算仓位，含手续费", "m2.l2": "逐仓模式下的交易所原生止损（<code>STOP_MARKET</code>）", "m2.l3": "40/60 回踩限价入场纪律", "m2.l4": "分批止盈，并自动将止损移至保本",
       "m3.tag": "模块 03", "m3.h3": "样本外复盘中心", "m3.l1": "透明的交易后归因", "m3.l2": "带图表记录的策略日志", "m3.l3": "定期复盘与重复错误复盘", "m3.link": "打开 CSV 复盘工作台 →",
       "score.h3": "四维自动评分", "score.p": "每个识别出的结构都按四个独立维度分别评分，入场决策前即可一眼看出信号质量。", "score.s1": "形态", "score.s2": "量能",
+      "demo.h2": "市场结构与风控演示",
+      "demo.sub": "基于合成 DEMO-PERP 数据的交互式 K 线。可切换两种经典教学模板，查看颈线入场、带 ≥ 1.25× 强平缓冲的原生止损，以及分批止盈。支持平移、缩放，悬停可查看 OHLC——不从交易所接口加载任何行情。",
+      "demo.hs": "头肩顶（做空）", "demo.ihs": "倒头肩（做多）",
+      "demo.meta": "DEMO-PERP · 1小时 · 合成教学数据",
+      "demo.attr": "图表引擎：", "demo.local": "图表库文件本地托管；K 线在浏览器中生成。",
+      "demo.note": "本模块用于教学展示 PatternRisk 的结构与风控标注。价格、成交量与成交均为合成数据，不是实时信号、不是回测，也不构成投资建议。",
       "risk.h2": "硬风控纪律", "risk.sub": "风控规则是确定性的，由代码强制执行，不靠临场主观判断。",
       "r1.t": "单笔固定最大亏损", "r1.d": "仓位按固定最大亏损计算，并计入预估手续费。",
       "r2.t": "仅使用逐仓", "r2.d": "仓位使用逐仓模式，风险限定在该笔交易之内。",
@@ -311,6 +369,7 @@ header .brandtxt{display:inline}
     document.querySelectorAll("[data-i18n]").forEach(function (el) { var k = el.getAttribute("data-i18n"); if (d[k] != null) el.textContent = d[k]; });
     document.querySelectorAll("[data-i18n-html]").forEach(function (el) { var k = el.getAttribute("data-i18n-html"); if (d[k] != null) el.innerHTML = d[k]; });
     document.querySelectorAll(".langsw button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === l ? "true" : "false"); });
+    try { window.dispatchEvent(new CustomEvent("patternrisk:lang", { detail: l })); } catch (e) {}
   }
   document.querySelectorAll(".langsw button").forEach(function (b) {
     b.addEventListener("click", function () { var l = b.getAttribute("data-lang"); save(l); apply(l); });
@@ -320,6 +379,9 @@ header .brandtxt{display:inline}
   apply(read());
 })();
 </script>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="demo/chart-demo-data.js"></script>
+<script src="demo/chart-demo.js"></script>
 <!-- Privacy-friendly anonymous page-view counter (GoatCounter, no cookies). Script is self-hosted so it also loads from mainland China. -->
 <script data-goatcounter="https://patternrisk.goatcounter.com/count" async src="/analytics/goatcounter-count.js"></script>
 </body>
