@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PatternRisk — Perpetual Futures Position Sizing &amp; Liquidation Buffer Calculator</title>
-<meta name="description" content="Free client-side calculator: size an isolated-margin perpetual futures position from a fixed maximum loss or a % of account balance, including fees, round down to the exchange lot step, check the stop-to-liquidation buffer (≥ 1.25×), the risk-reward gate (≥ 1.0), 40/60 pullback split and 50/30/20 staged take-profit. English / 中文.">
+<meta name="description" content="Free client-side calculator: size an isolated-margin perpetual futures position from a fixed maximum loss or a % of account balance, including fees, round down to the exchange lot step, check the stop-to-liquidation buffer (≥ 1.25×), the risk-reward gate (≥ 1.0), 40/60 pullback split and 50/30/10+10 staged take-profit. English / 中文.">
 <meta property="og:title" content="PatternRisk — Position Sizing &amp; Liquidation Buffer Calculator">
 <meta property="og:description" content="Size isolated-margin perpetual futures positions from a fixed max loss, and check liquidation buffer and risk-reward gates.">
 <meta property="og:url" content="https://patternrisk.xyz/calculator/">
@@ -321,14 +321,15 @@ header .brandtxt{display:inline}
           </div>
 
           <div class="sub-block">
-            <h3 data-i18n="tp.title">50% / 30% / 20% Staged Take-Profit Breakdown</h3>
+            <h3 data-i18n="tp.title">50% / 30% / 10% + 10% Staged Take-Profit Breakdown</h3>
             <div class="table-wrap">
               <table>
                 <thead><tr><th data-i18n="tp.stage">Stage</th><th data-i18n="th.share">Share</th><th data-i18n="th.qty">Quantity</th><th data-i18n="th.ref">Reference</th></tr></thead>
                 <tbody>
                   <tr><td>TP1</td><td>50%</td><td id="t50">—</td><td class="muted" data-i18n="tp.r1">Then move stop to fee-inclusive breakeven</td></tr>
                   <tr><td>TP2</td><td>30%</td><td id="t30">—</td><td id="t30ref" class="muted">Then lock stop at TP1 area</td></tr>
-                  <tr><td data-i18n="tp.runner">Runner</td><td>20%</td><td id="t20">—</td><td class="muted" data-i18n="tp.r3">Structure trailing stop</td></tr>
+                  <tr><td>TP3</td><td>10%</td><td id="t10">—</td><td class="muted" data-i18n="tp.r3">Fixed take-profit</td></tr>
+                  <tr><td data-i18n="tp.runner">Runner</td><td>10%</td><td id="t20">—</td><td class="muted" data-i18n="tp.r4">Uncapped; trail by structure or moving average, no fixed take-profit</td></tr>
                 </tbody>
               </table>
             </div>
@@ -342,7 +343,7 @@ header .brandtxt{display:inline}
         <ul>
           <li data-i18n-html="fm.1">Position size: <code>qty = max loss ÷ (|entry − stop| + fee rate × entry + fee rate × stop)</code>, where fee rate = round-trip fee % ÷ 2 ÷ 100. The max loss therefore includes the estimated entry and stop-exit fees.</li>
           <li data-i18n-html="fm.2">Risk budget: in Fixed Max Loss mode the budget is the amount you enter; in % of Account Balance mode <code>max loss = account balance × risk % ÷ 100</code>.</li>
-          <li data-i18n-html="fm.3">Lot step: if a lot step is set, <code>qty = floor(qty ÷ step) × step</code> (rounded down). Notional, margin and the loss at stop are recomputed from the rounded quantity, so the real loss is always ≤ the budget. Each 40/60 leg and each 50/30 take-profit stage is also rounded down to the step; the 60% leg and the 20% runner take the remainder, which stays a multiple of the step.</li>
+          <li data-i18n-html="fm.3">Lot step: if a lot step is set, <code>qty = floor(qty ÷ step) × step</code> (rounded down). Notional, margin and the loss at stop are recomputed from the rounded quantity, so the real loss is always ≤ the budget. Each 40/60 leg and each 50/30/10 take-profit stage is also rounded down to the step; the 60% leg and the 10% runner take the remainder, which stays a multiple of the step.</li>
           <li data-i18n-html="fm.4">Notional = <code>qty × entry</code>. Isolated margin = <code>notional ÷ leverage</code>.</li>
           <li data-i18n-html="fm.5">Estimated liquidation (isolated, lowest maintenance tier, maintenance amount ≈ 0): long <code>entry × (1 − 1/L) ÷ (1 − MMR)</code>; short <code>entry × (1 + 1/L) ÷ (1 + MMR)</code>.</li>
           <li data-i18n-html="fm.6">Buffer multiple = <code>|entry − liquidation| ÷ |entry − stop|</code>. PASS requires ≥ 1.25× and the liquidation price beyond the stop.</li>
@@ -419,13 +420,13 @@ header .brandtxt{display:inline}
       "sp.l1": "1st pullback limit", "sp.l2": "Deeper pullback limit",
       "sp.note": "Quantities are split at the same entry and the same official stop, so the combined worst-case loss stays within the max loss.",
       "sp.noteStep": "Each leg is rounded down to lot step {step}; the 60% leg takes the remainder. Loss shares are the worst-case loss of each leg, fees included.",
-      "tp.title": "50% / 30% / 20% Staged Take-Profit Breakdown", "tp.stage": "Stage", "th.ref": "Reference", "tp.runner": "Runner",
-      "tp.r1": "Then move stop to fee-inclusive breakeven", "tp.r2": "Then lock stop at TP1 area", "tp.r2tp": "Target reference {t}; then lock stop at TP1 area", "tp.r3": "Structure trailing stop",
-      "tp.noteStep": "TP1 and TP2 quantities are rounded down to lot step {step}; the runner takes the remainder. Stages sum to the position size.",
+      "tp.title": "50% / 30% / 10% + 10% Staged Take-Profit Breakdown", "tp.stage": "Stage", "th.ref": "Reference", "tp.runner": "Runner",
+      "tp.r1": "Then move stop to fee-inclusive breakeven", "tp.r2": "Then lock stop at TP1 area", "tp.r2tp": "Target reference {t}; then lock stop at TP1 area", "tp.r3": "Fixed take-profit", "tp.r4": "Uncapped; trail by structure or moving average, no fixed take-profit",
+      "tp.noteStep": "TP1, TP2 and TP3 quantities are rounded down to lot step {step}; the runner takes the remainder. Stages sum to the position size.",
       "fm.title": "Formulas & assumptions",
       "fm.1": "Position size: <code>qty = max loss ÷ (|entry − stop| + fee rate × entry + fee rate × stop)</code>, where fee rate = round-trip fee % ÷ 2 ÷ 100. The max loss therefore includes the estimated entry and stop-exit fees.",
       "fm.2": "Risk budget: in Fixed Max Loss mode the budget is the amount you enter; in % of Account Balance mode <code>max loss = account balance × risk % ÷ 100</code>.",
-      "fm.3": "Lot step: if a lot step is set, <code>qty = floor(qty ÷ step) × step</code> (rounded down). Notional, margin and the loss at stop are recomputed from the rounded quantity, so the real loss is always ≤ the budget. Each 40/60 leg and each 50/30 take-profit stage is also rounded down to the step; the 60% leg and the 20% runner take the remainder, which stays a multiple of the step.",
+      "fm.3": "Lot step: if a lot step is set, <code>qty = floor(qty ÷ step) × step</code> (rounded down). Notional, margin and the loss at stop are recomputed from the rounded quantity, so the real loss is always ≤ the budget. Each 40/60 leg and each 50/30/10 take-profit stage is also rounded down to the step; the 60% leg and the 10% runner take the remainder, which stays a multiple of the step.",
       "fm.4": "Notional = <code>qty × entry</code>. Isolated margin = <code>notional ÷ leverage</code>.",
       "fm.5": "Estimated liquidation (isolated, lowest maintenance tier, maintenance amount ≈ 0): long <code>entry × (1 − 1/L) ÷ (1 − MMR)</code>; short <code>entry × (1 + 1/L) ÷ (1 + MMR)</code>.",
       "fm.6": "Buffer multiple = <code>|entry − liquidation| ÷ |entry − stop|</code>. PASS requires ≥ 1.25× and the liquidation price beyond the stop.",
@@ -492,13 +493,13 @@ header .brandtxt{display:inline}
       "sp.l1": "第一笔回踩限价单", "sp.l2": "更深回踩限价单",
       "sp.note": "两笔分单使用同一入场价和同一官方止损，合并后的最坏亏损不超过最大亏损。",
       "sp.noteStep": "每笔分单向下取整到步长 {step}，60% 一笔取剩余数量。亏损分摊为各笔的最坏亏损，含手续费。",
-      "tp.title": "50% / 30% / 20% 分批止盈拆分", "tp.stage": "阶段", "th.ref": "参考", "tp.runner": "底仓",
-      "tp.r1": "随后将止损移至含手续费保本价", "tp.r2": "随后将止损锁定在 TP1 附近", "tp.r2tp": "目标参考 {t}；随后将止损锁定在 TP1 附近", "tp.r3": "结构移动止损",
-      "tp.noteStep": "TP1 与 TP2 数量向下取整到步长 {step}，底仓取剩余数量。各阶段之和等于仓位数量。",
+      "tp.title": "50% / 30% / 10% + 10% 分批止盈拆分", "tp.stage": "阶段", "th.ref": "参考", "tp.runner": "底仓",
+      "tp.r1": "随后将止损移至含手续费保本价", "tp.r2": "随后将止损锁定在 TP1 附近", "tp.r2tp": "目标参考 {t}；随后将止损锁定在 TP1 附近", "tp.r3": "固定止盈", "tp.r4": "不设固定止盈；按结构或均线移动止损",
+      "tp.noteStep": "TP1、TP2 与 TP3 数量向下取整到步长 {step}，底仓取剩余数量。各阶段之和等于仓位数量。",
       "fm.title": "公式与假设",
       "fm.1": "仓位数量：<code>数量 = 最大亏损 ÷ (|入场价 − 止损价| + 单边费率 × 入场价 + 单边费率 × 止损价)</code>，其中单边费率 = 开平仓合计手续费 % ÷ 2 ÷ 100。因此最大亏损已包含预估的开仓与止损平仓手续费。",
       "fm.2": "风险预算：固定最大亏损模式下，预算为你输入的金额；按本金百分比模式下，<code>最大亏损 = 账户本金 × 风险 % ÷ 100</code>。",
-      "fm.3": "最小下单步长：设置步长后，<code>数量 = floor(数量 ÷ 步长) × 步长</code>（向下取整）。名义价值、保证金和止损亏损均按取整后的数量重新计算，因此实际亏损始终 ≤ 预算。40/60 每笔分单和 50/30 每段止盈同样向下取整到步长；60% 分单与 20% 底仓取剩余数量，仍为步长的整数倍。",
+      "fm.3": "最小下单步长：设置步长后，<code>数量 = floor(数量 ÷ 步长) × 步长</code>（向下取整）。名义价值、保证金和止损亏损均按取整后的数量重新计算，因此实际亏损始终 ≤ 预算。40/60 每笔分单和 50/30/10 每段止盈同样向下取整到步长；60% 分单与 10% 底仓取剩余数量，仍为步长的整数倍。",
       "fm.4": "名义价值 = <code>数量 × 入场价</code>。逐仓保证金 = <code>名义价值 ÷ 杠杆</code>。",
       "fm.5": "预估强平价（逐仓、最低维持保证金档位、维持保证金速算额 ≈ 0）：做多 <code>入场价 × (1 − 1/L) ÷ (1 − MMR)</code>；做空 <code>入场价 × (1 + 1/L) ÷ (1 + MMR)</code>。",
       "fm.6": "缓冲倍数 = <code>|入场价 − 强平价| ÷ |入场价 − 止损价|</code>。通过要求 ≥ 1.25×，且强平价位于止损之外。",
@@ -623,7 +624,7 @@ header .brandtxt{display:inline}
     });
   }
   function clearOut() {
-    ["oQty", "oNotional", "oMargin", "oLoss", "oLiq", "oBuf", "oRR", "s40q", "s40n", "s40l", "s60q", "s60n", "s60l", "t50", "t30", "t20"].forEach(function (id) { $(id).textContent = "—"; });
+    ["oQty", "oNotional", "oMargin", "oLoss", "oLiq", "oBuf", "oRR", "s40q", "s40n", "s40l", "s60q", "s60n", "s60l", "t50", "t30", "t10", "t20"].forEach(function (id) { $(id).textContent = "—"; });
     ["oQtySub", "oStopDist", "oMarginSub", "oFees", "oLiqSub", "oBufHint", "oRRSub", "spNote", "tpNote"].forEach(function (id) { $(id).textContent = ""; });
     setBadge($("oBufBadge"), "na", "—");
     setBadge($("oRRBadge"), "na", "—");
@@ -785,11 +786,12 @@ header .brandtxt{display:inline}
     $("s60q").textContent = fmtQty(q60); $("s60n").textContent = fmt(q60 * entry, 2); $("s60l").textContent = fmt(q60 * unitLoss, 2);
     $("spNote").textContent = useStep ? t("sp.noteStep", { step: lotStr }) : t("sp.note");
 
-    var t50 = qty * 0.5, t30 = qty * 0.3, t20;
-    if (useStep) { t50 = floorStep(t50, lot, dec); t30 = floorStep(t30, lot, dec); t20 = roundDec(qty - t50 - t30, dec); }
-    else t20 = qty - t50 - t30;
+    var t50 = qty * 0.5, t30 = qty * 0.3, t10 = qty * 0.1, t20;
+    if (useStep) { t50 = floorStep(t50, lot, dec); t30 = floorStep(t30, lot, dec); t10 = floorStep(t10, lot, dec); t20 = roundDec(qty - t50 - t30 - t10, dec); }
+    else t20 = qty - t50 - t30 - t10;
     $("t50").textContent = fmtQty(t50);
     $("t30").textContent = fmtQty(t30);
+    $("t10").textContent = fmtQty(t10);
     $("t20").textContent = fmtQty(t20);
     $("t30ref").textContent = tp === null ? t("tp.r2") : t("tp.r2tp", { t: fmtPrice(tp) });
     $("tpNote").textContent = useStep ? t("tp.noteStep", { step: lotStr }) : "";

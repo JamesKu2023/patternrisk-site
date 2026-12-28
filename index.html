@@ -238,7 +238,7 @@ section{scroll-margin-top:118px}
         <div class="rule"><i>2</i><p><strong data-i18n="r2.t">Isolated margin only</strong><span data-i18n="r2.d">Positions use isolated margin so risk stays contained to the trade.</span></p></div>
         <div class="rule"><i>3</i><p><strong data-i18n="r3.t">Native stop inside liquidation</strong><span data-i18n-html="r3.d">An exchange-native <code>STOP_MARKET</code> stop sits inside the liquidation price with at least a 1.25× buffer.</span></p></div>
         <div class="rule"><i>4</i><p><strong data-i18n="r4.t">Pullback limit entries</strong><span data-i18n="r4.d">Entries use 40/60 split limit orders on pullbacks to the neckline instead of chasing price at market.</span></p></div>
-        <div class="rule"><i>5</i><p><strong data-i18n="r5.t">Staged take-profit</strong><span data-i18n="r5.d">Profits are taken in stages, and the stop is moved to breakeven (fees included) after the first target fills.</span></p></div>
+        <div class="rule"><i>5</i><p><strong data-i18n="r5.t">Staged take-profit</strong><span data-i18n="r5.d">Take 50% at TP1 and move the remaining stop to fee-inclusive breakeven; take 30% at TP2 and move the remaining stop near TP1 to lock profit; split the final 20% into 10% at a fixed TP3 and 10% as an uncapped runner trailed by structure or a moving average, with no fixed take-profit.</span></p></div>
         <div class="rule"><i>6</i><p><strong data-i18n="r6.t">No adding to losers</strong><span data-i18n="r6.d">Losing positions are never averaged down.</span></p></div>
       </div>
       <p class="note" style="border-left-color:var(--accent2)" data-i18n="rev.note">Built with AI-assisted engineering workflows: autonomous multi-agent research, risk validation and continuous regression testing.</p>
@@ -311,7 +311,7 @@ section{scroll-margin-top:118px}
       "r2.t": "Isolated margin only", "r2.d": "Positions use isolated margin so risk stays contained to the trade.",
       "r3.t": "Native stop inside liquidation", "r3.d": "An exchange-native <code>STOP_MARKET</code> stop sits inside the liquidation price with at least a 1.25× buffer.",
       "r4.t": "Pullback limit entries", "r4.d": "Entries use 40/60 split limit orders on pullbacks to the neckline instead of chasing price at market.",
-      "r5.t": "Staged take-profit", "r5.d": "Profits are taken in stages, and the stop is moved to breakeven (fees included) after the first target fills.",
+      "r5.t": "Staged take-profit", "r5.d": "Take 50% at TP1 and move the remaining stop to fee-inclusive breakeven; take 30% at TP2 and move the remaining stop near TP1 to lock profit; split the final 20% into 10% at a fixed TP3 and 10% as an uncapped runner trailed by structure or a moving average, with no fixed take-profit.",
       "r6.t": "No adding to losers", "r6.d": "Losing positions are never averaged down.",
       "risk.note": "PatternRisk is research and risk-management software. Nothing on this site is investment advice or a solicitation to trade. Trading perpetual futures with leverage involves substantial risk of loss.",
       "rev.note": "Built with AI-assisted engineering workflows: autonomous multi-agent research, risk validation and continuous regression testing.",
@@ -350,7 +350,7 @@ section{scroll-margin-top:118px}
       "r2.t": "仅使用逐仓", "r2.d": "仓位使用逐仓模式，风险限定在该笔交易之内。",
       "r3.t": "原生止损位于强平价内侧", "r3.d": "交易所原生 <code>STOP_MARKET</code> 止损位于强平价内侧，并保留至少 1.25× 缓冲。",
       "r4.t": "回踩限价入场", "r4.d": "入场采用回踩颈线的 40/60 拆分限价单，不市价追单。",
-      "r5.t": "分批止盈", "r5.d": "利润分批兑现；第一止盈成交后，将止损移至含手续费的保本价。",
+      "r5.t": "分批止盈", "r5.d": "TP1 兑现 50%，并将剩余仓位止损移至含手续费保本价；TP2 兑现 30%，并将剩余止损移至 TP1 附近以锁定利润；最后 20% 对半拆分，10% 在固定 TP3 兑现，10% 作为不设固定止盈的奔跑仓，按结构或均线移动止损。",
       "r6.t": "禁止亏损加仓", "r6.d": "亏损仓位绝不摊平加仓。",
       "risk.note": "PatternRisk 是研究与风险管理软件。本站任何内容均不构成投资建议或交易邀约。使用杠杆交易永续合约存在重大亏损风险。",
       "rev.note": "采用 AI 辅助工程流程构建：自主多智能体研究、风控校验与持续回归测试。",
