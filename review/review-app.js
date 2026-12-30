@@ -13,7 +13,7 @@
   var T = {
     en: {
       title: "PatternRisk — Binance / OKX Futures CSV Trade Review Workbench",
-      "nav.home": "Home", "nav.calc": "Position Calculator", "nav.rev": "CSV Review", "nav.contact": "Contact",
+      "nav.home": "Home", "nav.calc": "Position Calculator", "nav.fib": "Fib Calculator", "nav.rev": "CSV Review", "nav.contact": "Contact",
       "hero.eyebrow": "Free tool · Binance & OKX perpetual futures", "hero.sub": "CSV Trade Review Workbench",
       "hero.lead": "Drop your Binance USDⓈ-M Futures or OKX perpetual futures CSV exports and get win rate, profit factor, fee & funding drag, net PnL, drawdown, R-multiples, an equity curve and symbol / long-short breakdowns — plus Markdown and CSV exports.",
       privacy: "100% client-side, zero upload — all CSV parsing and statistics run locally in your browser. Your trade records are never uploaded to any server. This site uses anonymous page-view counting only (no cookies); your CSV and trade data is still processed 100% locally in your browser, zero upload.",
@@ -102,7 +102,7 @@
     },
     zh: {
       title: "PatternRisk — 币安 / 欧易合约 CSV 复盘工作台",
-      "nav.home": "首页", "nav.calc": "仓位计算器", "nav.rev": "复盘工作台", "nav.contact": "联系我们",
+      "nav.home": "首页", "nav.calc": "仓位计算器", "nav.fib": "斐波计算器", "nav.rev": "复盘工作台", "nav.contact": "联系我们",
       "hero.eyebrow": "免费工具 · 币安与欧易永续合约", "hero.sub": "CSV 交易复盘工作台",
       "hero.lead": "拖入币安 U 本位合约或欧易永续合约导出的 CSV，即可得到胜率、盈亏比、手续费与资金费损耗、净盈亏、最大回撤、R 倍数、净值曲线，以及按币种和多空方向的拆解，并支持导出 Markdown 简报与清洗后的 CSV。",
       privacy: "所有 CSV 解析与统计均在您的浏览器本地完成，不会向任何服务器上传交易记录（100% 本地运行，零上传）。本站仅使用匿名页面访问计数，无 Cookie；CSV 与交易数据仍 100% 浏览器本地处理、零上传。",
